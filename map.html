@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>الخريطة التفاعلية والتوزيع الجغرافي — باكية | Pakya</title>
+  <meta name="description" content="خريطة تفاعلية لـ 11 موقعاً استراتيجياً لجراجات باكية الذكية بمحافظة الإسكندرية عبر قطاعات شرق ووسط وغرب.">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+  <style>
+    #alexandria-map {
+      height: 650px;
+      width: 100%;
+      border-radius: var(--radius-lg);
+      z-index: 10;
+      box-shadow: var(--shadow-card);
+      border: 1px solid var(--border-subtle);
+    }
+    .leaflet-popup-content-wrapper {
+      background: var(--bg-surface) !important;
+      color: var(--text-primary) !important;
+      border: 1px solid var(--border-subtle) !important;
+      border-radius: var(--radius-md) !important;
+      direction: rtl;
+      text-align: right;
+      font-family: var(--font-arabic) !important;
+      box-shadow: var(--shadow-card) !important;
+    }
+    .leaflet-popup-tip {
+      background: var(--bg-surface) !important;
+    }
+    .custom-marker-pin {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      color: #090D16;
+      font-weight: 700;
+      font-size: 0.9rem;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.4);
+      border: 2px solid #FFFFFF;
+      transition: transform 0.2s ease;
+      cursor: pointer;
+    }
+    .custom-marker-pin:hover {
+      transform: scale(1.2);
+    }
+    .pin-east { background: #00E599; box-shadow: 0 0 15px rgba(0, 229, 153, 0.6); }
+    .pin-central { background: #38BDF8; box-shadow: 0 0 15px rgba(56, 189, 248, 0.6); }
+    .pin-west { background: #F59E0B; box-shadow: 0 0 15px rgba(245, 158, 11, 0.6); }
+    .pin-hotspot {
+      background: #F43F5E;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+      border: 2px solid #FFFFFF;
+      animation: pulseAlert 1.5s infinite;
+    }
+    @keyframes pulseAlert {
+      0% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.7); }
+      70% { box-shadow: 0 0 0 12px rgba(244, 63, 94, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0); }
+    }
+    .map-controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+    }
+    .filter-btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+    .filter-chip {
+      padding: 0.45rem 1rem;
+      border-radius: var(--radius-full);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      transition: all var(--transition-fast);
+    }
+    .filter-chip:hover, .filter-chip.active {
+      color: var(--text-primary);
+      border-color: var(--brand-primary);
+    }
+    .filter-chip.active {
+      background: rgba(var(--brand-primary-rgb), 0.15);
+      color: var(--brand-primary);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="ambient-glow"></div>
+
+  <!-- شريط التنقل -->
+  <header class="site-header">
+    <div class="reading-progress-bar"></div>
+    <div class="nav-container">
+      <nav class="nav-glass-bar">
+        <a href="index.html" class="nav-brand">
+          <div class="pakya-3d-scene">
+            <div class="pakya-3d-logo compact auto-float">
+              <span class="logo-bracket-left">[</span>
+              <div class="logo-p-core pakya-p-svg-container"></div>
+              <span class="logo-bracket-right">]</span>
+            </div>
+          </div>
+          <div class="brand-text">
+            <div class="brand-name">
+              <span>باكية</span>
+              <span class="num-en">Pakya</span>
+              <span class="badge-gov">الإسكندرية</span>
+            </div>
+            <span class="brand-tagline">الخريطة والتوزيع الجغرافي</span>
+          </div>
+        </a>
+
+        <div class="nav-menu-wrapper">
+          <div class="nav-active-pill"></div>
+          <ul class="nav-links">
+            <li class="nav-item"><a href="index.html" class="nav-link">الرئيسية</a></li>
+            <li class="nav-item"><a href="map.html" class="nav-link active">الخريطة التفاعلية</a></li>
+            <li class="nav-item"><a href="technical.html" class="nav-link">الدراسة الفنية</a></li>
+            <li class="nav-item"><a href="financials.html" class="nav-link">الجدوى المالية</a></li>
+            <li class="nav-item"><a href="brand.html" class="nav-link">الهوية البصرية</a></li>
+          </ul>
+        </div>
+
+        <div class="nav-actions">
+          <button class="btn-icon theme-toggle" aria-label="تبديل الوضع">
+            <span class="theme-icon"></span>
+          </button>
+          <button class="btn-icon btn-print" title="طباعة الخريطة" aria-label="طباعة">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="6 9 6 2 18 2 18 9"></polyline>
+              <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+              <rect x="6" y="14" width="12" height="8"></rect>
+            </svg>
+          </button>
+          <button class="btn-icon btn-mobile-toggle" aria-label="فتح القائمة">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <!-- الموبايل دراور -->
+  <div class="mobile-drawer-overlay"></div>
+  <aside class="mobile-drawer">
+    <div class="drawer-header">
+      <div class="brand-name"><span>باكية</span> <span class="num-en">Pakya</span></div>
+      <button class="btn-icon btn-drawer-close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+    </div>
+    <ul class="drawer-nav-links">
+      <li><a href="index.html" class="drawer-nav-link"><span>الرئيسية</span> <span>🏠</span></a></li>
+      <li><a href="map.html" class="drawer-nav-link active"><span>الخريطة التفاعلية</span> <span>🗺️</span></a></li>
+      <li><a href="technical.html" class="drawer-nav-link"><span>الدراسة الفنية</span> <span>⚙️</span></a></li>
+      <li><a href="financials.html" class="drawer-nav-link"><span>الجدوى المالية</span> <span>📈</span></a></li>
+      <li><a href="brand.html" class="drawer-nav-link"><span>الهوية البصرية</span> <span>🎨</span></a></li>
+    </ul>
+  </aside>
+
+  <!-- محتوى الصفحة الرئيسي -->
+  <main style="padding-top: calc(var(--nav-height) + 2rem); padding-bottom: 5rem;">
+    <div class="container">
+      
+      <!-- عنوان الصفحة -->
+      <div class="section-header" style="margin-bottom: 2.5rem;">
+        <span class="section-tag">التخطيط الحضري والتوزيع الاستراتيجي</span>
+        <h1 class="section-title">الخريطة التفاعلية لمنظومة جراجات الإسكندرية</h1>
+        <p class="section-subtitle">
+          توزيع 11 موقعاً استراتيجياً تغطي كامل المحاور الحيوية لمدينة الإسكندرية من أبو قير شرقاً وحتى العجمي غرباً، بطاقة استيعابية 450 سيارة لكل جراج.
+        </p>
+      </div>
+
+      <!-- شريط أدوات التحكم بالخريطة -->
+      <div class="map-controls-bar">
+        <!-- تصفية القطاعات -->
+        <div class="filter-btn-group" id="sector-filters">
+          <button class="filter-chip active" data-filter="all">جميع القطاعات (11)</button>
+          <button class="filter-chip" data-filter="east" style="--brand-primary: #00E599;">
+            <span style="display:inline-block; width:8px; height:8px; border-radius:50%; background:#00E599; margin-left:4px;"></span>
+            قطاع شرق (5 مواقع)
+          </button>
+          <button class="filter-chip" data-filter="central" style="--brand-primary: #38BDF8;">
+            <span style="display:inline-block; width:8px; height:8px; border-radius:50%; background:#38BDF8; margin-left:4px;"></span>
+            قطاع وسط (4 مواقع)
+          </button>
+          <button class="filter-chip" data-filter="west" style="--brand-primary: #F59E0B;">
+            <span style="display:inline-block; width:8px; height:8px; border-radius:50%; background:#F59E0B; margin-left:4px;"></span>
+            قطاع غرب (موقعان)
+          </button>
+        </div>
+
+        <!-- خيارات العرض والطبقات -->
+        <div style="display: flex; gap: 0.5rem; align-items: center;">
+          <button id="toggle-hotspots-btn" class="filter-chip active" style="border-color: rgba(244, 63, 94, 0.4); color: #F43F5E;">
+            <span>⚠️ بؤر التكدس المروري</span>
+          </button>
+          
+          <!-- أزرار تبديل نمط الخريطة (Esri Street / Esri Satellite) -->
+          <div style="display: flex; background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-full); padding: 2px;">
+            <button id="layer-streets" class="filter-chip active" style="border: none; padding: 0.35rem 0.75rem; font-size: 0.8rem;">
+              شوارع (Street)
+            </button>
+            <button id="layer-satellite" class="filter-chip" style="border: none; padding: 0.35rem 0.75rem; font-size: 0.8rem;">
+              أقمار صناعية (Satellite)
+            </button>
+          </div>
+
+          <!-- زر إعادة ضبط الزووم Fit Bounds -->
+          <button id="btn-fit-bounds" class="btn-icon" title="إعادة ضبط العرض لكامل الإسكندرية" style="width: 36px; height: 36px;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- شبكة الخريطة ولوحة التفاصيل المتزامنة -->
+      <div style="display: grid; grid-template-columns: 1.6fr 1fr; gap: 1.5rem; align-items: start; margin-bottom: 4rem;">
+        
+        <!-- حاوية خريطة Leaflet -->
+        <div style="position: relative;">
+          <div id="alexandria-map"></div>
+          <div style="position: absolute; bottom: 12px; left: 12px; z-index: 400; background: rgba(9, 13, 22, 0.85); backdrop-filter: blur(8px); padding: 4px 10px; border-radius: 6px; font-size: 0.75rem; color: #94A3B8; border: 1px solid rgba(255,255,255,0.1);">
+            خرائط معتمدة: <strong style="color: #38BDF8;">Esri World Maps</strong>
+          </div>
+        </div>
+
+        <!-- لوحة التفاصيل المتزامنة للموقع النشط -->
+        <div class="glass-card" id="location-detail-panel" style="min-height: 650px; display: flex; flex-direction: column;">
+          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; border-bottom: 1px solid var(--border-subtle); padding-bottom: 0.75rem;">
+            <div>
+              <span id="detail-sector-badge" class="badge badge-primary">قطاع شرق</span>
+              <span class="num-en" style="font-size: 0.8rem; color: var(--text-muted); margin-right: 0.5rem;" id="detail-id">ID: abu-qir</span>
+            </div>
+            <span class="badge badge-gold" id="detail-capacity-badge">سعة 450 سيارة</span>
+          </div>
+
+          <h2 id="detail-name" style="font-size: 1.5rem; margin-bottom: 0.5rem; color: var(--text-primary);">أبو قير — محطة التبادل</h2>
+          <p id="detail-address" style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 1.5rem;">بجوار محطة قطار أبو قير ومحور المترو الجديد</p>
+
+          <!-- بطاقات مواصفات الموقع -->
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 1.5rem;">
+            <div style="background: rgba(255,255,255,0.03); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 0.75rem;">
+              <div style="font-size: 0.75rem; color: var(--text-muted);">مساحة الأرض</div>
+              <div id="detail-land-area" class="num-en" style="font-weight: 700; font-size: 1.05rem; color: var(--brand-primary);">1,500 م²</div>
+            </div>
+            <div style="background: rgba(255,255,255,0.03); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 0.75rem;">
+              <div style="font-size: 0.75rem; color: var(--text-muted);">معدل الدوران اليومي</div>
+              <div id="detail-turnover" class="num-en" style="font-weight: 700; font-size: 1.05rem; color: var(--brand-secondary);">1,200 سيارة/يوم</div>
+            </div>
+            <div style="background: rgba(255,255,255,0.03); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 0.75rem;">
+              <div style="font-size: 0.75rem; color: var(--text-muted);">أسطول باكية فالييه</div>
+              <div id="detail-valet" style="font-weight: 600; font-size: 0.95rem; color: var(--brand-gold);">15 سكوتر كهربائي</div>
+            </div>
+            <div style="background: rgba(255,255,255,0.03); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 0.75rem;">
+              <div style="font-size: 0.75rem; color: var(--text-muted);">الربط مع النقل الجماعي</div>
+              <div id="detail-transit" style="font-weight: 600; font-size: 0.85rem; color: var(--text-primary);">مترو + حافلات</div>
+            </div>
+          </div>
+
+          <!-- تفاصيل إنشائية وتشغيلية -->
+          <div style="margin-bottom: 1.25rem;">
+            <h4 style="font-size: 0.95rem; margin-bottom: 0.4rem; color: var(--text-primary);">الهيكل الإنشائي والروافع:</h4>
+            <p id="detail-floors" style="font-size: 0.85rem; margin-bottom: 0.3rem;">بدرومين + أرضي + 3 أدوار متكررة + روف</p>
+            <p id="detail-stackers" style="font-size: 0.85rem; color: var(--brand-primary); font-weight: 500;">نظام هيدروليكي 3 مستويات (Triple Stacker)</p>
+          </div>
+
+          <div style="margin-bottom: 1.25rem;">
+            <h4 style="font-size: 0.95rem; margin-bottom: 0.4rem; color: var(--text-primary);">ساعات الذروة والتكدس:</h4>
+            <div id="detail-peak-hours" class="num-en" style="font-size: 0.85rem; background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.25); color: var(--brand-gold); padding: 0.4rem 0.75rem; border-radius: var(--radius-sm);">
+              07:30 ص – 10:00 ص / 02:30 م – 05:30 م
+            </div>
+          </div>
+
+          <div style="margin-top: auto;">
+            <h4 style="font-size: 0.95rem; margin-bottom: 0.6rem; color: var(--text-primary);">الخدمات المدمجة بالمبنى:</h4>
+            <div id="detail-features" style="display: flex; flex-wrap: wrap; gap: 0.4rem;">
+              <span class="badge" style="background: rgba(255,255,255,0.06); font-size: 0.75rem;">Park & Ride</span>
+              <span class="badge" style="background: rgba(255,255,255,0.06); font-size: 0.75rem;">شحن سيارات EV</span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- مصفوفة أوقات الذروة لقطاعات الإسكندرية (Peak Hours Matrix) -->
+      <section style="margin-top: 2rem;">
+        <div class="section-header" style="margin-bottom: 2rem;">
+          <span class="section-tag">إدارة الطلب المروري</span>
+          <h2 class="section-title">مصفوفة أوقات الذروة (Peak Hours Matrix)</h2>
+          <p class="section-subtitle">تحليل أنماط التكدس اليومي والموسمي لتنظيم تسعير الانتظار الديناميكي وإدارة أسطول باكية فالييه.</p>
+        </div>
+
+        <div style="overflow-x: auto; background: var(--bg-card); border-radius: var(--radius-lg); border: 1px solid var(--border-subtle); box-shadow: var(--shadow-card);">
+          <table style="width: 100%; border-collapse: collapse; font-size: 0.9rem; text-align: right;">
+            <thead>
+              <tr style="background: rgba(255, 255, 255, 0.03); border-bottom: 1px solid var(--border-subtle);">
+                <th style="padding: 1.25rem 1rem;">القطاع</th>
+                <th style="padding: 1.25rem 1rem;">المواقع المشمولة</th>
+                <th style="padding: 1.25rem 1rem;">ذروة الصباح (Morning)</th>
+                <th style="padding: 1.25rem 1rem;">ذروة الظهيرة / المساء</th>
+                <th style="padding: 1.25rem 1rem;">الذروة الصيفية والموسمية</th>
+                <th style="padding: 1.25rem 1rem;">سياسة التسعير وإدارة الفالييه</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr style="border-bottom: 1px solid var(--border-subtle);">
+                <td style="padding: 1.25rem 1rem;">
+                  <span class="badge badge-primary">قطاع شرق</span>
+                </td>
+                <td style="padding: 1.25rem 1rem; font-weight: 500;">أبو قير، العصافرة، سيدي بشر، فيكتوريا، سيدي جابر</td>
+                <td style="padding: 1.25rem 1rem;" class="num-en">07:00 – 09:30 ص</td>
+                <td style="padding: 1.25rem 1rem;" class="num-en">02:00 – 05:30 م</td>
+                <td style="padding: 1.25rem 1rem;"><strong style="color: var(--brand-warning);">مرتفعة جداً</strong> (كورنيش 45 والعصافرة مساءً)</td>
+                <td style="padding: 1.25rem 1rem; font-size: 0.85rem; color: var(--text-secondary);">
+                  نشر أقصى سعة لفالييه الشواطئ وربط تسعير الانتظار اليومي بتذاكر القطار السريع.
+                </td>
+              </tr>
+              <tr style="border-bottom: 1px solid var(--border-subtle);">
+                <td style="padding: 1.25rem 1rem;">
+                  <span class="badge badge-secondary">قطاع وسط</span>
+                </td>
+                <td style="padding: 1.25rem 1rem; font-weight: 500;">سموحة، كفر عبده، محطة الرمل، محطة مصر</td>
+                <td style="padding: 1.25rem 1rem;" class="num-en">08:00 – 11:30 ص</td>
+                <td style="padding: 1.25rem 1rem;" class="num-en">05:00 – 11:00 م</td>
+                <td style="padding: 1.25rem 1rem;"><strong style="color: var(--brand-primary);">مستقرة على مدار العام</strong> (تجارة وبنوك)</td>
+                <td style="padding: 1.25rem 1rem; font-size: 0.85rem; color: var(--text-secondary);">
+                  باقات اشتراكات سنوية وشهرية للهيئات والموظفين + فالييه المطاعم الراقية.
+                </td>
+              </tr>
+              <tr>
+                <td style="padding: 1.25rem 1rem;">
+                  <span class="badge badge-gold">قطاع غرب</span>
+                </td>
+                <td style="padding: 1.25rem 1rem; font-weight: 500;">المنشية، العجمي (الكيلو 21)</td>
+                <td style="padding: 1.25rem 1rem;" class="num-en">08:30 – 02:00 م (المحاكم)</td>
+                <td style="padding: 1.25rem 1rem;" class="num-en">06:00 – 12:00 منتصف الليل</td>
+                <td style="padding: 1.25rem 1rem;"><strong style="color: var(--brand-danger);">انفجار في عطلات الصيف</strong> (الساحل الشمالي)</td>
+                <td style="padding: 1.25rem 1rem; font-size: 0.85rem; color: var(--text-secondary);">
+                  تسعير عطلات ديناميكي وخدمات صيانة وغسيل متكاملة قبل انطلاق سيارات المصطافين.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- التذييل الموحد -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <div style="display: flex; align-items: center; gap: 0.6rem; margin-bottom: 1rem;">
+            <div class="pakya-3d-scene">
+              <div class="pakya-3d-logo compact">
+                <span class="logo-bracket-left">[</span>
+                <div class="logo-p-core pakya-p-svg-container"></div>
+                <span class="logo-bracket-right">]</span>
+              </div>
+            </div>
+            <strong style="font-size: 1.2rem; color: var(--text-primary);">باكية | <span class="num-en">Pakya</span></strong>
+          </div>
+          <p style="font-size: 0.9rem; line-height: 1.7; margin-bottom: 1.25rem; color: var(--text-secondary);">
+            منظومة المواقف الذكية لمحافظة الإسكندرية. دراسة وتخطيط 11 جراجاً استراتيجياً لفك الاختناقات المرورية.
+          </p>
+        </div>
+        <div class="footer-col">
+          <h4>أقسام المنصة</h4>
+          <ul>
+            <li><a href="index.html">الرئيسية</a></li>
+            <li><a href="map.html">الخريطة التفاعلية</a></li>
+            <li><a href="technical.html">الدراسة الفنية</a></li>
+            <li><a href="financials.html">الجدوى المالية</a></li>
+            <li><a href="brand.html">الهوية البصرية</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>المواصفات الجغرافية</h4>
+          <ul>
+            <li><a href="#sector-filters">مواقع قطاع شرق</a></li>
+            <li><a href="#sector-filters">مواقع قطاع وسط</a></li>
+            <li><a href="#sector-filters">مواقع قطاع غرب</a></li>
+            <li><a href="#alexandria-map">بؤر التكدس المروري</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>بيئة الخرائط</h4>
+          <p style="font-size: 0.85rem; line-height: 1.6; color: var(--text-secondary); margin-bottom: 0.75rem;">
+            تعتمد المنظومة على محرك خرائط <strong>Esri World Street Map</strong> و <strong>Esri World Imagery</strong> عالي الدقة دون الاعتماد على خوادم خارجية غير مستقرة.
+          </p>
+          <span class="badge badge-secondary">GIS Alexandria 2026</span>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <div>جميع الحقوق محفوظة © 2026 لمشروع «باكية | Pakya» — محافظة الإسكندرية</div>
+        <div>الإصدار: <span class="num-en">v1.0.0</span></div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- مكتبات Leaflet وملفات السكربت -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="js/map-data.js"></script>
+  <script src="js/main.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // 1. إعداد الخريطة الافتراضية متمركزة على الإسكندرية
+      const map = L.map('alexandria-map', {
+        center: [31.2156, 29.9553],
+        zoom: 12,
+        zoomControl: true,
+        scrollWheelZoom: true
+      });
+
+      // 2. طبقات Esri الرسمية (يُمنع استخدام OSM أو CARTO تجنباً للـ 403)
+      const esriStreetLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+        maxZoom: 19,
+        attribution: 'Tiles &copy; Esri &mdash; Alexandria Smart Parking Map'
+      }).addTo(map);
+
+      const esriSatelliteLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+        maxZoom: 19,
+        attribution: 'Tiles &copy; Esri, Maxar, Earthstar Geographics'
+      });
+
+      // أزرار التبديل بين الشوارع والقمر الصناعي
+      const btnStreets = document.getElementById('layer-streets');
+      const btnSatellite = document.getElementById('layer-satellite');
+
+      btnStreets.addEventListener('click', () => {
+        if (!map.hasLayer(esriStreetLayer)) {
+          map.removeLayer(esriSatelliteLayer);
+          map.addLayer(esriStreetLayer);
+          btnStreets.classList.add('active');
+          btnSatellite.classList.remove('active');
+        }
+      });
+
+      btnSatellite.addEventListener('click', () => {
+        if (!map.hasLayer(esriSatelliteLayer)) {
+          map.removeLayer(esriStreetLayer);
+          map.addLayer(esriSatelliteLayer);
+          btnSatellite.classList.add('active');
+          btnStreets.classList.remove('active');
+        }
+      });
+
+      // 3. تخزين مجموعات العلامات
+      const locationMarkers = [];
+      const hotspotMarkers = [];
+      let currentFilter = 'all';
+
+      // دالة إنشاء علامة مخصصة
+      function createLocationMarker(loc) {
+        const pinClass = loc.sector === 'east' ? 'pin-east' : (loc.sector === 'central' ? 'pin-central' : 'pin-west');
+        const customIcon = L.divIcon({
+          className: 'custom-leaflet-pin',
+          html: `<div class="custom-marker-pin ${pinClass}">P</div>`,
+          iconSize: [36, 36],
+          iconAnchor: [18, 18],
+          popupAnchor: [0, -20]
+        });
+
+        const marker = L.marker(loc.coords, { icon: customIcon });
+
+        const popupContent = `
+          <div style="padding: 4px;">
+            <div style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 2px;">${loc.sectorName}</div>
+            <strong style="font-size: 1.05rem; display: block; margin-bottom: 4px; color: var(--text-primary);">${loc.name}</strong>
+            <div style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 8px;">${loc.address}</div>
+            <div style="display: flex; gap: 4px; margin-bottom: 8px;">
+              <span class="badge badge-primary">سعة ${loc.capacity} سيارة</span>
+              <span class="badge badge-gold">${loc.valetFleet}</span>
+            </div>
+            <button onclick="window.selectLocation('${loc.id}')" style="width: 100%; padding: 6px 12px; background: var(--brand-primary); color: #090D16; border: none; border-radius: 6px; font-weight: 700; cursor: pointer; font-size: 0.85rem;">
+              عرض التفاصيل الكاملة
+            </button>
+          </div>
+        `;
+        marker.bindPopup(popupContent);
+
+        marker.on('click', () => {
+          updateDetailPanel(loc);
+        });
+
+        marker.locationData = loc;
+        return marker;
+      }
+
+      // إضافة مواقع باكية الـ 11
+      PAKYA_LOCATIONS.forEach(loc => {
+        const marker = createLocationMarker(loc);
+        marker.addTo(map);
+        locationMarkers.push(marker);
+      });
+
+      // إضافة بؤر التكدس المروري
+      const hotspotsLayerGroup = L.layerGroup();
+      TRAFFIC_HOTSPOTS.forEach(spot => {
+        const spotIcon = L.divIcon({
+          className: 'hotspot-leaflet-pin',
+          html: `<div class="pin-hotspot" title="${spot.name}">!</div>`,
+          iconSize: [28, 28],
+          iconAnchor: [14, 14]
+        });
+        const spotMarker = L.marker(spot.coords, { icon: spotIcon });
+        spotMarker.bindPopup(`
+          <div style="padding: 4px;">
+            <span class="badge" style="background: rgba(244, 63, 94, 0.2); color: #F43F5E; margin-bottom: 4px; display: inline-block;">بؤرة تكدس مروري</span>
+            <h4 style="margin: 4px 0; font-size: 0.95rem;">${spot.name}</h4>
+            <div style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 6px;">درجة الخطورة: <strong style="color: #F43F5E;">${spot.level}</strong></div>
+            <div style="font-size: 0.8rem; background: rgba(0,0,0,0.2); padding: 6px; border-radius: 6px;">💡 <strong>حل باكية:</strong> ${spot.solution}</div>
+          </div>
+        `);
+        spotMarker.addTo(hotspotsLayerGroup);
+        hotspotMarkers.push(spotMarker);
+      });
+      hotspotsLayerGroup.addTo(map);
+
+      // زر تبديل بؤر التكدس
+      const toggleHotspotsBtn = document.getElementById('toggle-hotspots-btn');
+      let hotspotsVisible = true;
+      toggleHotspotsBtn.addEventListener('click', () => {
+        hotspotsVisible = !hotspotsVisible;
+        if (hotspotsVisible) {
+          map.addLayer(hotspotsLayerGroup);
+          toggleHotspotsBtn.classList.add('active');
+        } else {
+          map.removeLayer(hotspotsLayerGroup);
+          toggleHotspotsBtn.classList.remove('active');
+        }
+      });
+
+      // تصفية القطاعات (All / East / Central / West)
+      const filterChips = document.querySelectorAll('#sector-filters .filter-chip');
+      filterChips.forEach(chip => {
+        chip.addEventListener('click', () => {
+          filterChips.forEach(c => c.classList.remove('active'));
+          chip.classList.add('active');
+          const sector = chip.getAttribute('data-filter');
+          currentFilter = sector;
+
+          const visibleCoords = [];
+          locationMarkers.forEach(marker => {
+            const match = (sector === 'all' || marker.locationData.sector === sector);
+            if (match) {
+              if (!map.hasLayer(marker)) map.addLayer(marker);
+              visibleCoords.push(marker.locationData.coords);
+            } else {
+              if (map.hasLayer(marker)) map.removeLayer(marker);
+            }
+          });
+
+          if (visibleCoords.length > 0) {
+            map.fitBounds(L.latLngBounds(visibleCoords), { padding: [40, 40] });
+          }
+        });
+      });
+
+      // زر إعادة ضبط حدود العرض (Fit Bounds)
+      const fitBoundsBtn = document.getElementById('btn-fit-bounds');
+      function fitAllBounds() {
+        const allCoords = PAKYA_LOCATIONS.map(l => l.coords);
+        map.fitBounds(L.latLngBounds(allCoords), { padding: [50, 50] });
+      }
+      fitBoundsBtn.addEventListener('click', fitAllBounds);
+      fitAllBounds(); // ضبط افتراضي عند الفتح
+
+      // دالة تحديث لوحة التفاصيل الجانبية المتزامنة
+      function updateDetailPanel(loc) {
+        document.getElementById('detail-sector-badge').textContent = loc.sectorName;
+        document.getElementById('detail-sector-badge').className = `badge ${loc.sector === 'east' ? 'badge-primary' : (loc.sector === 'central' ? 'badge-secondary' : 'badge-gold')}`;
+        document.getElementById('detail-id').textContent = `ID: ${loc.id}`;
+        document.getElementById('detail-capacity-badge').textContent = `سعة ${loc.capacity} سيارة`;
+        document.getElementById('detail-name').textContent = loc.name;
+        document.getElementById('detail-address').textContent = loc.address;
+        document.getElementById('detail-land-area').textContent = loc.landArea;
+        document.getElementById('detail-turnover').textContent = loc.dailyTurnover;
+        document.getElementById('detail-valet').textContent = loc.valetFleet;
+        document.getElementById('detail-transit').textContent = loc.transitConnections;
+        document.getElementById('detail-floors').textContent = loc.floors;
+        document.getElementById('detail-stackers').textContent = loc.stackers;
+        document.getElementById('detail-peak-hours').textContent = loc.peakHours;
+
+        const featuresContainer = document.getElementById('detail-features');
+        featuresContainer.innerHTML = loc.features.map(f => `<span class="badge" style="background: rgba(255,255,255,0.06); font-size: 0.8rem; border: 1px solid var(--border-subtle);">${f}</span>`).join('');
+      }
+
+      // إتاحة اختيار الموقع عالمياً للنقر من البوب أب
+      window.selectLocation = function(id) {
+        const found = PAKYA_LOCATIONS.find(l => l.id === id);
+        if (found) {
+          updateDetailPanel(found);
+          map.setView(found.coords, 15, { animate: true });
+        }
+      };
+
+      // عرض الموقع الأول كافتراضي
+      updateDetailPanel(PAKYA_LOCATIONS[0]);
+    });
+  </script>
+</body>
+</html>

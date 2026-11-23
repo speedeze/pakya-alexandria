@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>دراسة الجدوى والهيكل المالي — باكية | Pakya</title>
+  <meta name="description" content="دراسة الجدوى الاقتصادية لمنظومة جراجات باكية بالإسكندرية: مقارنة رأس المال، تنويع مصادر الدخل، وحاسبة العوائد التقديرية التفاعلية.">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .calc-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 2.5rem;
+      box-shadow: var(--shadow-card);
+      backdrop-filter: blur(14px);
+    }
+    .slider-group {
+      margin-bottom: 1.75rem;
+    }
+    .slider-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.6rem;
+      font-weight: 500;
+      font-size: 0.95rem;
+    }
+    .slider-val {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--brand-primary);
+      background: rgba(var(--brand-primary-rgb), 0.1);
+      padding: 2px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(var(--brand-primary-rgb), 0.25);
+    }
+    .calc-slider {
+      width: 100%;
+      height: 6px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.15);
+      outline: none;
+      -webkit-appearance: none;
+      cursor: pointer;
+    }
+    .calc-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--brand-primary);
+      cursor: pointer;
+      box-shadow: 0 0 10px var(--brand-glow);
+      transition: transform 0.15s ease;
+    }
+    .calc-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.2);
+    }
+    .revenue-stat-card {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 1.25rem;
+      text-align: center;
+      transition: border-color var(--transition-fast);
+    }
+    .revenue-stat-card:hover {
+      border-color: var(--border-focus);
+    }
+    .revenue-amount {
+      font-family: var(--font-mono);
+      font-size: 1.8rem;
+      font-weight: 700;
+      margin: 0.4rem 0;
+      color: var(--brand-primary);
+    }
+    .scope-selector {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 2rem;
+      background: var(--bg-surface);
+      padding: 4px;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--border-subtle);
+    }
+    .scope-btn {
+      flex: 1;
+      padding: 0.6rem 1rem;
+      border-radius: var(--radius-full);
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+    .scope-btn.active {
+      background: var(--brand-primary);
+      color: #090D16;
+      box-shadow: 0 2px 10px var(--brand-glow);
+    }
+    [data-theme="light"] .scope-btn.active {
+      background: var(--text-primary);
+      color: #FFFFFF;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="ambient-glow"></div>
+
+  <!-- شريط التنقل -->
+  <header class="site-header">
+    <div class="reading-progress-bar"></div>
+    <div class="nav-container">
+      <nav class="nav-glass-bar">
+        <a href="index.html" class="nav-brand">
+          <div class="pakya-3d-scene">
+            <div class="pakya-3d-logo compact auto-float">
+              <span class="logo-bracket-left">[</span>
+              <div class="logo-p-core pakya-p-svg-container"></div>
+              <span class="logo-bracket-right">]</span>
+            </div>
+          </div>
+          <div class="brand-text">
+            <div class="brand-name">
+              <span>باكية</span>
+              <span class="num-en">Pakya</span>
+              <span class="badge-gov">الإسكندرية</span>
+            </div>
+            <span class="brand-tagline">الجدوى والهيكل المالي</span>
+          </div>
+        </a>
+
+        <div class="nav-menu-wrapper">
+          <div class="nav-active-pill"></div>
+          <ul class="nav-links">
+            <li class="nav-item"><a href="index.html" class="nav-link">الرئيسية</a></li>
+            <li class="nav-item"><a href="map.html" class="nav-link">الخريطة التفاعلية</a></li>
+            <li class="nav-item"><a href="technical.html" class="nav-link">الدراسة الفنية</a></li>
+            <li class="nav-item"><a href="financials.html" class="nav-link active">الجدوى المالية</a></li>
+            <li class="nav-item"><a href="brand.html" class="nav-link">الهوية البصرية</a></li>
+          </ul>
+        </div>
+
+        <div class="nav-actions">
+          <button class="btn-icon theme-toggle" aria-label="تبديل الوضع">
+            <span class="theme-icon"></span>
+          </button>
+          <button class="btn-icon btn-print" title="طباعة دراسة الجدوى" aria-label="طباعة">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="6 9 6 2 18 2 18 9"></polyline>
+              <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+              <rect x="6" y="14" width="12" height="8"></rect>
+            </svg>
+          </button>
+          <button class="btn-icon btn-mobile-toggle" aria-label="فتح القائمة">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <!-- الموبايل دراور -->
+  <div class="mobile-drawer-overlay"></div>
+  <aside class="mobile-drawer">
+    <div class="drawer-header">
+      <div class="brand-name"><span>باكية</span> <span class="num-en">Pakya</span></div>
+      <button class="btn-icon btn-drawer-close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+    </div>
+    <ul class="drawer-nav-links">
+      <li><a href="index.html" class="drawer-nav-link"><span>الرئيسية</span> <span>🏠</span></a></li>
+      <li><a href="map.html" class="drawer-nav-link"><span>الخريطة التفاعلية</span> <span>🗺️</span></a></li>
+      <li><a href="technical.html" class="drawer-nav-link"><span>الدراسة الفنية</span> <span>⚙️</span></a></li>
+      <li><a href="financials.html" class="drawer-nav-link active"><span>الجدوى المالية</span> <span>📈</span></a></li>
+      <li><a href="brand.html" class="drawer-nav-link"><span>الهوية البصرية</span> <span>🎨</span></a></li>
+    </ul>
+  </aside>
+
+  <!-- محتوى الصفحة الرئيسي -->
+  <main style="padding-top: calc(var(--nav-height) + 2rem); padding-bottom: 5rem;">
+    <div class="container">
+      
+      <!-- عنوان الصفحة -->
+      <div class="section-header" style="margin-bottom: 3rem;">
+        <span class="section-tag">الاقتصاد الحضري والاستثمار المستدام</span>
+        <h1 class="section-title">دراسة الجدوى والهيكل المالي لمشروع «باكية»</h1>
+        <p class="section-subtitle">
+          نموذج شراكة بحق الانتفاع (Usufruct / BOT) لمدة 10–15 عاماً يحقق عوائد استثمارية مجزية للمستثمرين ودخلاً ثابتاً وتدفقاً مرورياً حراً لمحافظة الإسكندرية.
+        </p>
+      </div>
+
+      <!-- مقارنة هيكل رأس المال (Capital Structure Chart.js) -->
+      <section style="margin-bottom: 4.5rem;">
+        <div style="display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 3rem; align-items: center;">
+          
+          <div>
+            <span class="section-tag">كفاءة توظيف السيولة</span>
+            <h2 style="font-size: 1.85rem; margin-bottom: 1rem; color: var(--text-primary);">
+              مقارنة هيكل رأس المال: حق الانتفاع مقابل الشراء المباشر
+            </h2>
+            <p style="font-size: 1rem; line-height: 1.8; color: var(--text-secondary); margin-bottom: 1.5rem;">
+              في المشروعات التقليدية، يلتهم شراء الأراضي التجارية في أحياء مثل سموحة ومحطة الرمل ما يصل إلى 90% من إجمالي رأس المال المخصص، مما يضعف السيولة التشغيلية ويزيد فترة استرداد الاستثمار (Payback Period).
+            </p>
+
+            <div style="display: flex; flex-direction: column; gap: 1rem;">
+              <div style="background: rgba(var(--brand-primary-rgb), 0.1); border-right: 4px solid var(--brand-primary); padding: 1.25rem; border-radius: var(--radius-md);">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                  <strong style="color: var(--brand-primary); font-size: 1.05rem;">السيناريو الموصى به: عقد حق انتفاع (75% / 25%)</strong>
+                  <span class="badge badge-primary">المعتمد</span>
+                </div>
+                <p style="font-size: 0.9rem; line-height: 1.6; color: var(--text-secondary);">
+                  توفر محافظة الإسكندرية الأراضي الـ 11 بحق انتفاع 10–15 سنة، مما يوجه 75% من رأس المال مباشرة للإنشاءات الذكية والروافع الهيدروليكية، و25% كرأس مال عامل وسيولة مرنة للتشغيل والتسويق والتطوير التكنولوجي.
+                </p>
+              </div>
+
+              <div style="background: rgba(255, 255, 255, 0.03); border-right: 4px solid #F43F5E; padding: 1.25rem; border-radius: var(--radius-md);">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                  <strong style="color: #F43F5E; font-size: 1.05rem;">السيناريو التقليدي: شراء الأراضي (90% / 10%)</strong>
+                  <span class="badge" style="background: rgba(244, 63, 94, 0.2); color: #F43F5E;">غير مجدٍ</span>
+                </div>
+                <p style="font-size: 0.9rem; line-height: 1.6; color: var(--text-secondary);">
+                  تجميد 90% من السيولة في قيمة الأرض فقط، مع بطء شديد في التوسع وعائد على الاستثمار يتطلب أكثر من 18 عاماً للتعافي.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- حاوية الرسم البياني الدائري Doughnut Chart -->
+          <div class="glass-card" style="height: 390px; padding: 1.75rem; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+            <h3 style="font-size: 1.15rem; margin-bottom: 1rem; text-align: center;">مقارنة توزيع رأس المال الأولي (Capex Allocation)</h3>
+            <div style="width: 100%; height: 300px; position: relative;">
+              <canvas id="capitalStructureChart"></canvas>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- تنويع مصادر الدخل (Diverse Revenue Streams) -->
+      <section style="margin-bottom: 5rem;">
+        <div class="section-header">
+          <span class="section-tag">استدامة التدفقات النقدية</span>
+          <h2 class="section-title">6 روافد إيرادية متكاملة لتعظيم الدخل</h2>
+          <p class="section-subtitle">
+            لا يعتمد نموذج باكية على رسوم الركن وحدها، بل يرتكز على منظومة خدمات قيمة مضافة تخلق إيرادات متواصلة على مدار الساعة.
+          </p>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.5rem;">
+          
+          <div class="glass-card">
+            <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem;">
+              <div style="width: 44px; height: 44px; border-radius: var(--radius-md); background: rgba(0, 229, 153, 0.15); display: flex; align-items: center; justify-content: center; font-size: 1.4rem; color: var(--brand-primary);">
+                💼
+              </div>
+              <div>
+                <h3 style="font-size: 1.15rem;">1. اشتراكات الشركات والمؤسسات</h3>
+                <span class="num-en" style="font-size: 0.8rem; color: var(--brand-primary);">30% من إجمالي الإيراد</span>
+              </div>
+            </div>
+            <p style="font-size: 0.9rem; line-height: 1.6; color: var(--text-secondary);">
+              عقود سنوية وشهرية مسبقة الدفع مع البنوك، المستشفيات، المدارس الدولية، والغرف التجارية تضمن تدفقاً نقدياً ثابتاً بنسبة إشغال أساسية مضمونة تفوق 40%.
+            </p>
+          </div>
+
+          <div class="glass-card">
+            <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem;">
+              <div style="width: 44px; height: 44px; border-radius: var(--radius-md); background: rgba(56, 189, 248, 0.15); display: flex; align-items: center; justify-content: center; font-size: 1.4rem; color: var(--brand-secondary);">
+                ⏱️
+              </div>
+              <div>
+                <h3 style="font-size: 1.15rem;">2. الانتظار اليومي بالساعات</h3>
+                <span class="num-en" style="font-size: 0.8rem; color: var(--brand-secondary);">35% من إجمالي الإيراد</span>
+              </div>
+            </div>
+            <p style="font-size: 0.9rem; line-height: 1.6; color: var(--text-secondary);">
+              إيرادات الانتظار الفوري للمتسوقين والمصطافين وزوار المدينة بنظام تسعير ديناميكي ذكي وفق ساعات الذروة والمواسم السياحية الصيفية.
+            </p>
+          </div>
+
+          <div class="glass-card">
+            <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem;">
+              <div style="width: 44px; height: 44px; border-radius: var(--radius-md); background: rgba(245, 158, 11, 0.15); display: flex; align-items: center; justify-content: center; font-size: 1.4rem; color: var(--brand-gold);">
+                🛵
+              </div>
+              <div>
+                <h3 style="font-size: 1.15rem;">3. رسوم خدمة «باكية فالييه»</h3>
+                <span class="num-en" style="font-size: 0.8rem; color: var(--brand-gold);">15% من إجمالي الإيراد</span>
+              </div>
+            </div>
+            <p style="font-size: 0.9rem; line-height: 1.6; color: var(--text-secondary);">
+              رسوم إضافية ممتازة يدفعها العميل مقابل استلام وتسليم السيارة عند باب وجهته في سموحة أو الكورنيش بواسطة أسطول السكوترات الكهربائية.
+            </p>
+          </div>
+
+          <div class="glass-card">
+            <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem;">
+              <div style="width: 44px; height: 44px; border-radius: var(--radius-md); background: rgba(16, 185, 129, 0.15); display: flex; align-items: center; justify-content: center; font-size: 1.4rem; color: var(--brand-success);">
+                🚿
+              </div>
+              <div>
+                <h3 style="font-size: 1.15rem;">4. الصيانة والغسيل وشحن الـ EV</h3>
+                <span class="num-en" style="font-size: 0.8rem; color: var(--brand-success);">8% من إجمالي الإيراد</span>
+              </div>
+            </div>
+            <p style="font-size: 0.9rem; line-height: 1.6; color: var(--text-secondary);">
+              خدمات تلميع وغسيل السيارات بالبخار أثناء وقوفها، تغيير الزيوت السريع، وهوامش ربح بيع الكيلوواط في محطات الشحن السريع للمركبات الكهربائية.
+            </p>
+          </div>
+
+          <div class="glass-card">
+            <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem;">
+              <div style="width: 44px; height: 44px; border-radius: var(--radius-md); background: rgba(217, 119, 6, 0.15); display: flex; align-items: center; justify-content: center; font-size: 1.4rem; color: #D97706;">
+                ☕
+              </div>
+              <div>
+                <h3 style="font-size: 1.15rem;">5. إيجار الروف السياحي والمطاعم</h3>
+                <span class="num-en" style="font-size: 0.8rem; color: #D97706;">7% من إجمالي الإيراد</span>
+              </div>
+            </div>
+            <p style="font-size: 0.9rem; line-height: 1.6; color: var(--text-secondary);">
+              حق استغلال تجاري لأسطح المباني ذات الإطلالات الخلابة على الكورنيش لمحلات القهوة وسلاسل المطاعم العالمية بعقود إيجار سنوية مستقرة.
+            </p>
+          </div>
+
+          <div class="glass-card">
+            <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem;">
+              <div style="width: 44px; height: 44px; border-radius: var(--radius-md); background: rgba(13, 148, 136, 0.15); display: flex; align-items: center; justify-content: center; font-size: 1.4rem; color: #0D9488;">
+                📺
+              </div>
+              <div>
+                <h3 style="font-size: 1.15rem;">6. إعلانات الواجهات الذكية والتطبيق</h3>
+                <span class="num-en" style="font-size: 0.8rem; color: #0D9488;">5% من إجمالي الإيراد</span>
+              </div>
+            </div>
+            <p style="font-size: 0.9rem; line-height: 1.6; color: var(--text-secondary);">
+              شاشات رقمية عملاقة (LED Facades) على أهم المحاور الإسكندرية وإعلانات موجهة على تطبيق السائقين تحقق تدفقاً إعلانياً مستمراً.
+            </p>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- حاسبة الإيرادات التقديرية التفاعلية (Interactive Revenue Estimator) -->
+      <section id="calculator" style="margin-bottom: 3rem;">
+        <div class="calc-box">
+          <div class="section-header" style="margin-bottom: 2rem;">
+            <span class="section-tag">نمذجة مالية حية</span>
+            <h2 class="section-title">حاسبة تقدير الإيرادات والعوائد التشغيلية</h2>
+            <p class="section-subtitle">
+              حرك المؤشرات لاختبار سيناريوهات الإشغال وأسعار الانتظار وتقدير صافي الأرباح التشغيلية المتوقعة.
+            </p>
+          </div>
+
+          <!-- محدد النطاق (جراج واحد أو الـ 11 جراجاً) -->
+          <div class="scope-selector">
+            <button class="scope-btn active" data-scope="1">جراج نموذجي واحد (سعة 450 سيارة)</button>
+            <button class="scope-btn" data-scope="11">كامل شبكة الإسكندرية (11 جراجاً — 4,950 سيارة)</button>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: start;">
+            
+            <!-- لوحة المدخلات والمؤشرات -->
+            <div class="calculator-inputs">
+              
+              <!-- مؤشر نسبة الإشغال -->
+              <div class="slider-group">
+                <div class="slider-header">
+                  <span>معدل الإشغال اليومي المتوسط:</span>
+                  <span class="slider-val"><span id="val-occupancy">75</span>%</span>
+                </div>
+                <input type="range" id="input-occupancy" class="calc-slider" min="40" max="100" value="75" step="5">
+                <div style="display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--text-muted); margin-top: 4px;">
+                  <span>تحفظي (40%)</span>
+                  <span>متوسط واقعي (75%)</span>
+                  <span>ذروة قصوى (100%)</span>
+                </div>
+              </div>
+
+              <!-- مؤشر متوسط سعر الساعة -->
+              <div class="slider-group">
+                <div class="slider-header">
+                  <span>متوسط سعر ساعة الانتظار:</span>
+                  <span class="slider-val"><span id="val-price">20</span> ج.م / ساعة</span>
+                </div>
+                <input type="range" id="input-price" class="calc-slider" min="10" max="45" value="20" step="5">
+                <div style="display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--text-muted); margin-top: 4px;">
+                  <span>10 ج.م</span>
+                  <span>20 ج.م</span>
+                  <span>45 ج.م</span>
+                </div>
+              </div>
+
+              <!-- مؤشر نسبة طلب الفالييه -->
+              <div class="slider-group">
+                <div class="slider-header">
+                  <span>نسبة استخدام خدمة الفالييه من الرواد:</span>
+                  <span class="slider-val"><span id="val-valet-ratio">25</span>%</span>
+                </div>
+                <input type="range" id="input-valet-ratio" class="calc-slider" min="10" max="50" value="25" step="5">
+              </div>
+
+              <!-- مؤشر رسوم الفالييه -->
+              <div class="slider-group">
+                <div class="slider-header">
+                  <span>رسوم خدمة الفالييه لكل سيارة:</span>
+                  <span class="slider-val"><span id="val-valet-fee">35</span> ج.م</span>
+                </div>
+                <input type="range" id="input-valet-fee" class="calc-slider" min="20" max="60" value="35" step="5">
+              </div>
+
+            </div>
+
+            <!-- لوحة النتائج التقديرية الحية -->
+            <div style="display: flex; flex-direction: column; gap: 1rem;">
+              
+              <div class="revenue-stat-card" style="border-color: rgba(0, 229, 153, 0.4); background: rgba(0, 229, 153, 0.05);">
+                <div style="font-size: 0.85rem; color: var(--text-muted);">إجمالي الإيراد الشهري التقديري</div>
+                <div class="revenue-amount" id="res-monthly">1,822,500 <span style="font-size: 1rem; font-weight: 500;">ج.م</span></div>
+                <div style="font-size: 0.8rem; color: var(--text-secondary);">شامل الانتظار والفالييه والخدمات الإضافية والروف</div>
+              </div>
+
+              <div class="revenue-stat-card">
+                <div style="font-size: 0.85rem; color: var(--text-muted);">إجمالي الإيراد السنوي التقديري</div>
+                <div class="revenue-amount" style="color: var(--brand-secondary);" id="res-annual">21,870,000 <span style="font-size: 1rem; font-weight: 500;">ج.م</span></div>
+                <div style="font-size: 0.8rem; color: var(--text-secondary);">عائد إجمالي متوقع قبل خصم تكاليف التشغيل</div>
+              </div>
+
+              <div class="revenue-stat-card" style="border-color: rgba(245, 158, 11, 0.4); background: rgba(245, 158, 11, 0.05);">
+                <div style="font-size: 0.85rem; color: var(--text-muted);">صافي الربح التشغيلي السنوي التقديري (NOI)</div>
+                <div class="revenue-amount" style="color: var(--brand-gold);" id="res-noi">13,122,000 <span style="font-size: 1rem; font-weight: 500;">ج.م</span></div>
+                <div style="font-size: 0.8rem; color: var(--text-secondary);">بافتراض هامش تشغيل صافي يبلغ 60% بعد الصيانة والرواتب والكهرباء</div>
+              </div>
+
+              <div style="text-align: center; font-size: 0.75rem; color: var(--text-muted); margin-top: 0.5rem;">
+                * التقديرات استرشادية مبنية على معدل مكوث 2.5 ساعة لكل سيارة ومعدل دوران يومي 2.2 مرة للسعة المتاحة.
+              </div>
+
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- التذييل الموحد -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <div style="display: flex; align-items: center; gap: 0.6rem; margin-bottom: 1rem;">
+            <div class="pakya-3d-scene">
+              <div class="pakya-3d-logo compact">
+                <span class="logo-bracket-left">[</span>
+                <div class="logo-p-core pakya-p-svg-container"></div>
+                <span class="logo-bracket-right">]</span>
+              </div>
+            </div>
+            <strong style="font-size: 1.2rem; color: var(--text-primary);">باكية | <span class="num-en">Pakya</span></strong>
+          </div>
+          <p style="font-size: 0.9rem; line-height: 1.7; margin-bottom: 1.25rem; color: var(--text-secondary);">
+            منظومة المواقف الذكية لمحافظة الإسكندرية — دراسات مالية وجدوى استثمارية قائمة على الشراكة وعقود حق الانتفاع.
+          </p>
+        </div>
+        <div class="footer-col">
+          <h4>أقسام المنصة</h4>
+          <ul>
+            <li><a href="index.html">الرئيسية</a></li>
+            <li><a href="map.html">الخريطة التفاعلية</a></li>
+            <li><a href="technical.html">الدراسة الفنية</a></li>
+            <li><a href="financials.html">الجدوى المالية</a></li>
+            <li><a href="brand.html">الهوية البصرية</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>النموذج المالي</h4>
+          <ul>
+            <li><a href="#capitalStructureChart">هيكل رأس المال (75/25)</a></li>
+            <li><a href="#calculator">حاسبة الإيرادات</a></li>
+            <li><a href="#calculator">عوائد الروف السياحي</a></li>
+            <li><a href="#calculator">إيرادات الفالييه</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>الشراكة الاستراتيجية</h4>
+          <p style="font-size: 0.85rem; line-height: 1.6; color: var(--text-secondary); margin-bottom: 0.75rem;">
+            تضمن عقود حق الانتفاع (10–15 سنة) تحقيق التوازن الأمثل بين استرداد رأس المال للمستثمر وتطوير البنية التحتية لمحافظة الإسكندرية.
+          </p>
+          <span class="badge badge-gold">عائد استثماري مستدام</span>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <div>جميع الحقوق محفوظة © 2026 لمشروع «باكية | Pakya» — محافظة الإسكندرية</div>
+        <div>الإصدار: <span class="num-en">v1.0.0</span></div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/main.js"></script>
+  <script>
+    // منطق حاسبة الإيرادات التقديرية التفاعلية
+    document.addEventListener('DOMContentLoaded', () => {
+      let currentScope = 1; // 1 جراج أو 11 جراجاً
+
+      const scopeBtns = document.querySelectorAll('.scope-btn');
+      const inputOccupancy = document.getElementById('input-occupancy');
+      const inputPrice = document.getElementById('input-price');
+      const inputValetRatio = document.getElementById('input-valet-ratio');
+      const inputValetFee = document.getElementById('input-valet-fee');
+
+      const valOccupancy = document.getElementById('val-occupancy');
+      const valPrice = document.getElementById('val-price');
+      const valValetRatio = document.getElementById('val-valet-ratio');
+      const valValetFee = document.getElementById('val-valet-fee');
+
+      const resMonthly = document.getElementById('res-monthly');
+      const resAnnual = document.getElementById('res-annual');
+      const resNoi = document.getElementById('res-noi');
+
+      scopeBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          scopeBtns.forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          currentScope = parseInt(btn.getAttribute('data-scope'), 10);
+          calculateRevenue();
+        });
+      });
+
+      function calculateRevenue() {
+        const occRate = parseFloat(inputOccupancy.value) / 100;
+        const hourlyRate = parseFloat(inputPrice.value);
+        const valetRatio = parseFloat(inputValetRatio.value) / 100;
+        const valetFee = parseFloat(inputValetFee.value);
+
+        valOccupancy.textContent = inputOccupancy.value;
+        valPrice.textContent = inputPrice.value;
+        valValetRatio.textContent = inputValetRatio.value;
+        valValetFee.textContent = inputValetFee.value;
+
+        // ثوابت النموذج لجراج 450 سيارة:
+        const totalCapacity = 450 * currentScope;
+        const occupiedBays = totalCapacity * occRate;
+        const avgStayHours = 2.5;
+        const dailyTurnover = 2.2; // معدل دوران السيارة في الباكية يومياً
+        const daysInMonth = 30;
+
+        // إيراد الانتظار اليومي = عدد الباكيات المشغولة * متوسط البقاء * السعر * الدوران
+        const dailyParkingRevenue = occupiedBays * avgStayHours * hourlyRate * dailyTurnover;
+
+        // إيراد الفالييه اليومي = عدد السيارات اليومية * نسبة طلب الفالييه * رسم الفالييه
+        const totalDailyCars = occupiedBays * dailyTurnover;
+        const dailyValetRevenue = totalDailyCars * valetRatio * valetFee;
+
+        // إيرادات إضافية (غسيل، شحن، إيجار روف وإعلانات: مقدرة بنحو 25% من إيراد الركن)
+        const dailyAncillaryRevenue = dailyParkingRevenue * 0.25;
+
+        // الإجمالي اليومي والشهري والسنوي
+        const dailyTotal = dailyParkingRevenue + dailyValetRevenue + dailyAncillaryRevenue;
+        const monthlyTotal = Math.round(dailyTotal * daysInMonth);
+        const annualTotal = monthlyTotal * 12;
+        const netOperatingIncome = Math.round(annualTotal * 0.60); // 60% هامش تشغيل صافي
+
+        // عرض النتائج المنسقة بالأرقام اللاتينية الإنجليزية
+        resMonthly.innerHTML = `${monthlyTotal.toLocaleString('en-US')} <span style="font-size: 1rem; font-weight: 500;">ج.م</span>`;
+        resAnnual.innerHTML = `${annualTotal.toLocaleString('en-US')} <span style="font-size: 1rem; font-weight: 500;">ج.م</span>`;
+        resNoi.innerHTML = `${netOperatingIncome.toLocaleString('en-US')} <span style="font-size: 1rem; font-weight: 500;">ج.م</span>`;
+      }
+
+      [inputOccupancy, inputPrice, inputValetRatio, inputValetFee].forEach(input => {
+        input.addEventListener('input', calculateRevenue);
+      });
+
+      calculateRevenue();
+    });
+  </script>
+</body>
+</html>

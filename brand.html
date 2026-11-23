@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>لوحة الهوية البصرية والمواصفات القياسية — باكية | Pakya</title>
+  <meta name="description" content="لوحة الهوية البصرية المعتمدة لمنظومة باكية: الشعار ثلاثي الأبعاد المتحرك، لوحات الألوان المزدوجة، الخطوط، وبطاقة الفالييه الذكية.">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    /* أزرار التحكم بزوايا الشعار */
+    .angle-control-btn {
+      padding: 0.45rem 1rem;
+      border-radius: var(--radius-full);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      transition: all var(--transition-fast);
+    }
+    .angle-control-btn:hover, .angle-control-btn.active {
+      color: var(--brand-primary);
+      border-color: var(--brand-primary);
+      background: rgba(var(--brand-primary-rgb), 0.1);
+    }
+    /* بطاقات عينات الألوان */
+    .color-swatch-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
+      transition: transform var(--transition-fast), border-color var(--transition-fast);
+      position: relative;
+    }
+    .color-swatch-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--border-focus);
+    }
+    .color-preview-box {
+      height: 100px;
+      width: 100%;
+      position: relative;
+      display: flex;
+      align-items: flex-end;
+      padding: 0.75rem;
+    }
+    .color-info {
+      padding: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .btn-copy-hex {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 4px 8px;
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-family: var(--font-mono);
+      transition: all var(--transition-fast);
+    }
+    .btn-copy-hex:hover {
+      background: var(--brand-primary);
+      color: #090D16;
+      border-color: var(--brand-primary);
+    }
+    /* أيقونة التطبيق */
+    .app-icon-mockup {
+      width: 130px;
+      height: 130px;
+      border-radius: 28px;
+      background: linear-gradient(135deg, #111827 0%, #090D16 100%);
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5), 0 0 25px rgba(0, 229, 153, 0.3);
+      border: 2px solid rgba(255, 255, 255, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 1.5rem auto;
+      transition: transform 0.3s ease;
+    }
+    .app-icon-mockup:hover {
+      transform: scale(1.08) rotate(3deg);
+    }
+    /* بطاقة فالييه الذكية */
+    .smart-card-preview {
+      width: 100%;
+      max-width: 380px;
+      height: 225px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #0f172a 0%, #020617 100%);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6), 0 0 30px rgba(56, 189, 248, 0.2);
+      padding: 1.5rem;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      color: #F8FAFC;
+      margin: 0 auto;
+      overflow: hidden;
+      user-select: none;
+    }
+    .smart-card-preview::before {
+      content: '';
+      position: absolute;
+      top: -50px;
+      right: -50px;
+      width: 150px;
+      height: 150px;
+      background: radial-gradient(circle, rgba(0, 229, 153, 0.25) 0%, transparent 70%);
+      filter: blur(25px);
+    }
+    .toast-copy {
+      position: fixed;
+      bottom: 2rem;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: var(--brand-primary);
+      color: #090D16;
+      font-weight: 700;
+      padding: 0.6rem 1.5rem;
+      border-radius: var(--radius-full);
+      box-shadow: 0 10px 25px var(--brand-glow);
+      z-index: 1000;
+      opacity: 0;
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .toast-copy.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="ambient-glow"></div>
+  <div class="toast-copy" id="toastCopy">تم نسخ كود اللون بنجاح! 📋</div>
+
+  <!-- شريط التنقل -->
+  <header class="site-header">
+    <div class="reading-progress-bar"></div>
+    <div class="nav-container">
+      <nav class="nav-glass-bar">
+        <a href="index.html" class="nav-brand">
+          <div class="pakya-3d-scene">
+            <div class="pakya-3d-logo compact auto-float">
+              <span class="logo-bracket-left">[</span>
+              <div class="logo-p-core pakya-p-svg-container"></div>
+              <span class="logo-bracket-right">]</span>
+            </div>
+          </div>
+          <div class="brand-text">
+            <div class="brand-name">
+              <span>باكية</span>
+              <span class="num-en">Pakya</span>
+              <span class="badge-gov">الإسكندرية</span>
+            </div>
+            <span class="brand-tagline">لوحة الهوية البصرية</span>
+          </div>
+        </a>
+
+        <div class="nav-menu-wrapper">
+          <div class="nav-active-pill"></div>
+          <ul class="nav-links">
+            <li class="nav-item"><a href="index.html" class="nav-link">الرئيسية</a></li>
+            <li class="nav-item"><a href="map.html" class="nav-link">الخريطة التفاعلية</a></li>
+            <li class="nav-item"><a href="technical.html" class="nav-link">الدراسة الفنية</a></li>
+            <li class="nav-item"><a href="financials.html" class="nav-link">الجدوى المالية</a></li>
+            <li class="nav-item"><a href="brand.html" class="nav-link active">الهوية البصرية</a></li>
+          </ul>
+        </div>
+
+        <div class="nav-actions">
+          <button class="btn-icon theme-toggle" aria-label="تبديل الوضع">
+            <span class="theme-icon"></span>
+          </button>
+          <button class="btn-icon btn-print" title="طباعة دليل الهوية" aria-label="طباعة">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="6 9 6 2 18 2 18 9"></polyline>
+              <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+              <rect x="6" y="14" width="12" height="8"></rect>
+            </svg>
+          </button>
+          <button class="btn-icon btn-mobile-toggle" aria-label="فتح القائمة">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <!-- الموبايل دراور -->
+  <div class="mobile-drawer-overlay"></div>
+  <aside class="mobile-drawer">
+    <div class="drawer-header">
+      <div class="brand-name"><span>باكية</span> <span class="num-en">Pakya</span></div>
+      <button class="btn-icon btn-drawer-close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+    </div>
+    <ul class="drawer-nav-links">
+      <li><a href="index.html" class="drawer-nav-link"><span>الرئيسية</span> <span>🏠</span></a></li>
+      <li><a href="map.html" class="drawer-nav-link"><span>الخريطة التفاعلية</span> <span>🗺️</span></a></li>
+      <li><a href="technical.html" class="drawer-nav-link"><span>الدراسة الفنية</span> <span>⚙️</span></a></li>
+      <li><a href="financials.html" class="drawer-nav-link"><span>الجدوى المالية</span> <span>📈</span></a></li>
+      <li><a href="brand.html" class="drawer-nav-link active"><span>الهوية البصرية</span> <span>🎨</span></a></li>
+    </ul>
+  </aside>
+
+  <!-- محتوى الصفحة الرئيسي -->
+  <main style="padding-top: calc(var(--nav-height) + 2rem); padding-bottom: 5rem;">
+    <div class="container">
+      
+      <!-- عنوان الصفحة -->
+      <div class="section-header" style="margin-bottom: 3rem;">
+        <span class="section-tag">الهوية البصرية والأصول الرقمية</span>
+        <h1 class="section-title">لوحة مواصفات الهوية القياسية (Brand Board)</h1>
+        <p class="section-subtitle">
+          التوثيق الشامل لرمز العلامة `[ P ]` ثلاثي الأبعاد، فلسفة التصميم، نظام الألوان المزدوج مع النسخ الفوري، والخطوط الرسمية وتطبيقات الفالييه.
+        </p>
+      </div>
+
+      <!-- استعراض الشعار 3D مع أدوات التحكم بالزوايا -->
+      <section style="margin-bottom: 5rem;">
+        <div class="glass-card" style="padding: 3rem; text-align: center;">
+          <div style="display: inline-flex; align-items: center; gap: 0.5rem; margin-bottom: 1rem;">
+            <span class="badge badge-primary">3D Interactive Engine</span>
+            <span class="badge badge-secondary">CSS 3D Transforms + Multi-layer SVG</span>
+          </div>
+
+          <h2 style="font-size: 1.85rem; margin-bottom: 0.5rem;">شعار «باكية | Pakya» ثلاثي الأبعاد المعتمد</h2>
+          <p style="font-size: 0.95rem; color: var(--text-secondary); max-width: 680px; margin: 0 auto 2rem auto;">
+            يرمز القوسان `[` و `]` إلى حدود مكان الانتظار المحمي (الباكية)، بينما يمثل حرف الـ `P` في المركز الانسيابية والسرعة التقنية في العثور على مكان ركنتك.
+          </p>
+
+          <!-- مسرح الشعار الـ 3D الكبير -->
+          <div class="pakya-3d-scene" id="brand-showcase-scene" style="min-height: 220px; margin-bottom: 2rem;">
+            <div class="pakya-3d-logo showcase auto-float" id="brand-interactive-logo">
+              <span class="logo-bracket-left">[</span>
+              <div class="logo-p-core pakya-p-svg-container"></div>
+              <span class="logo-bracket-right">]</span>
+            </div>
+          </div>
+
+          <!-- أزرار التحكم بزاوية العرض -->
+          <div style="display: flex; flex-wrap: wrap; gap: 0.6rem; justify-content: center; align-items: center;">
+            <span style="font-size: 0.85rem; color: var(--text-muted); margin-left: 0.5rem;">زوايا المعاينة:</span>
+            <button class="angle-control-btn active" data-angle="float">طفو تلقائي مستمر (Auto-Float)</button>
+            <button class="angle-control-btn" data-angle="front">زاوية أمامية مسطحة (Frontal)</button>
+            <button class="angle-control-btn" data-angle="iso-right">منظور ثلاثي يمين (3D Isometric R)</button>
+            <button class="angle-control-btn" data-angle="iso-left">منظور ثلاثي يسار (3D Isometric L)</button>
+            <button class="angle-control-btn" data-angle="top">منظور علوي (Top Perspective)</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- نظام الألوان المزدوج مع النسخ الفوري (Dual-Theme Palettes) -->
+      <section style="margin-bottom: 5rem;">
+        <div class="section-header">
+          <span class="section-tag">النظام اللوني المزدوج</span>
+          <h2 class="section-title">لوحات الألوان المعتمدة (Dual-Theme)</h2>
+          <p class="section-subtitle">انقر على زر النسخ بجوار أي لون لحفظ كود الـ HEX مباشرة في الحافظة.</p>
+        </div>
+
+        <!-- الوضع الداكن التقني -->
+        <div style="margin-bottom: 3.5rem;">
+          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.25rem;">
+            <div style="display: flex; align-items: center; gap: 0.6rem;">
+              <span style="width: 12px; height: 12px; border-radius: 50%; background: #00E599; box-shadow: 0 0 10px #00E599;"></span>
+              <h3 style="font-size: 1.35rem; color: var(--text-primary);">1. الوضع الداكن التقني (Dark Tech Theme) — الافتراضي للتطبيق والشاشات</h3>
+            </div>
+            <span class="badge badge-primary">Default Dark</span>
+          </div>
+
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem;">
+            
+            <div class="color-swatch-card">
+              <div class="color-preview-box" style="background: #090D16; border-bottom: 1px solid rgba(255,255,255,0.1);">
+                <span class="num-en" style="color: #94A3B8; font-size: 0.8rem;">#090D16</span>
+              </div>
+              <div class="color-info">
+                <div>
+                  <strong style="font-size: 0.9rem; display: block;">الخلفية الليلية</strong>
+                  <span style="font-size: 0.75rem; color: var(--text-muted);">Canvas Bg</span>
+                </div>
+                <button class="btn-copy-hex" onclick="copyColorHex('#090D16')">نسخ</button>
+              </div>
+            </div>
+
+            <div class="color-swatch-card">
+              <div class="color-preview-box" style="background: #00E599; border-bottom: 1px solid rgba(0,0,0,0.1);">
+                <span class="num-en" style="color: #090D16; font-size: 0.8rem; font-weight: 700;">#00E599</span>
+              </div>
+              <div class="color-info">
+                <div>
+                  <strong style="font-size: 0.9rem; display: block;">أخضر نيون</strong>
+                  <span style="font-size: 0.75rem; color: var(--text-muted);">Available Accent</span>
+                </div>
+                <button class="btn-copy-hex" onclick="copyColorHex('#00E599')">نسخ</button>
+              </div>
+            </div>
+
+            <div class="color-swatch-card">
+              <div class="color-preview-box" style="background: #38BDF8; border-bottom: 1px solid rgba(0,0,0,0.1);">
+                <span class="num-en" style="color: #090D16; font-size: 0.8rem; font-weight: 700;">#38BDF8</span>
+              </div>
+              <div class="color-info">
+                <div>
+                  <strong style="font-size: 0.9rem; display: block;">أزرق كهربائي</strong>
+                  <span style="font-size: 0.75rem; color: var(--text-muted);">Smart Tech Blue</span>
+                </div>
+                <button class="btn-copy-hex" onclick="copyColorHex('#38BDF8')">نسخ</button>
+              </div>
+            </div>
+
+            <div class="color-swatch-card">
+              <div class="color-preview-box" style="background: #111827; border-bottom: 1px solid rgba(255,255,255,0.1);">
+                <span class="num-en" style="color: #94A3B8; font-size: 0.8rem;">#111827</span>
+              </div>
+              <div class="color-info">
+                <div>
+                  <strong style="font-size: 0.9rem; display: block;">أسطح البطاقات</strong>
+                  <span style="font-size: 0.75rem; color: var(--text-muted);">Surface Card</span>
+                </div>
+                <button class="btn-copy-hex" onclick="copyColorHex('#111827')">نسخ</button>
+              </div>
+            </div>
+
+            <div class="color-swatch-card">
+              <div class="color-preview-box" style="background: #F43F5E;">
+                <span class="num-en" style="color: #FFFFFF; font-size: 0.8rem; font-weight: 700;">#F43F5E</span>
+              </div>
+              <div class="color-info">
+                <div>
+                  <strong style="font-size: 0.9rem; display: block;">أحمر مشغول/تكدس</strong>
+                  <span style="font-size: 0.75rem; color: var(--text-muted);">Occupied / Alert</span>
+                </div>
+                <button class="btn-copy-hex" onclick="copyColorHex('#F43F5E')">نسخ</button>
+              </div>
+            </div>
+
+            <div class="color-swatch-card">
+              <div class="color-preview-box" style="background: #F8FAFC;">
+                <span class="num-en" style="color: #0F172A; font-size: 0.8rem; font-weight: 700;">#F8FAFC</span>
+              </div>
+              <div class="color-info">
+                <div>
+                  <strong style="font-size: 0.9rem; display: block;">أبيض ثلجي</strong>
+                  <span style="font-size: 0.75rem; color: var(--text-muted);">Primary Text</span>
+                </div>
+                <button class="btn-copy-hex" onclick="copyColorHex('#F8FAFC')">نسخ</button>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- الوضع الفاتح الرسمي -->
+        <div>
+          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.25rem;">
+            <div style="display: flex; align-items: center; gap: 0.6rem;">
+              <span style="width: 12px; height: 12px; border-radius: 50%; background: #0B1F3A;"></span>
+              <h3 style="font-size: 1.35rem; color: var(--text-primary);">2. الوضع الفاتح الرسمي (Official Light Theme) — للمستثمرين والطباعة</h3>
+            </div>
+            <span class="badge badge-gold">Investor & Print</span>
+          </div>
+
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem;">
+            
+            <div class="color-swatch-card">
+              <div class="color-preview-box" style="background: #FBF9F5; border: 1px solid #E2E8F0;">
+                <span class="num-en" style="color: #0B1F3A; font-size: 0.8rem; font-weight: 700;">#FBF9F5</span>
+              </div>
+              <div class="color-info">
+                <div>
+                  <strong style="font-size: 0.9rem; display: block;">العاجي الدافئ</strong>
+                  <span style="font-size: 0.75rem; color: var(--text-muted);">Paper Canvas</span>
+                </div>
+                <button class="btn-copy-hex" onclick="copyColorHex('#FBF9F5')">نسخ</button>
+              </div>
+            </div>
+
+            <div class="color-swatch-card">
+              <div class="color-preview-box" style="background: #0B1F3A;">
+                <span class="num-en" style="color: #F8FAFC; font-size: 0.8rem; font-weight: 700;">#0B1F3A</span>
+              </div>
+              <div class="color-info">
+                <div>
+                  <strong style="font-size: 0.9rem; display: block;">كحلي سكندري</strong>
+                  <span style="font-size: 0.75rem; color: var(--text-muted);">Alex Deep Navy</span>
+                </div>
+                <button class="btn-copy-hex" onclick="copyColorHex('#0B1F3A')">نسخ</button>
+              </div>
+            </div>
+
+            <div class="color-swatch-card">
+              <div class="color-preview-box" style="background: #D97706;">
+                <span class="num-en" style="color: #FFFFFF; font-size: 0.8rem; font-weight: 700;">#D97706</span>
+              </div>
+              <div class="color-info">
+                <div>
+                  <strong style="font-size: 0.9rem; display: block;">ذهبي استثماري</strong>
+                  <span style="font-size: 0.75rem; color: var(--text-muted);">Executive Gold</span>
+                </div>
+                <button class="btn-copy-hex" onclick="copyColorHex('#D97706')">نسخ</button>
+              </div>
+            </div>
+
+            <div class="color-swatch-card">
+              <div class="color-preview-box" style="background: #0D9488;">
+                <span class="num-en" style="color: #FFFFFF; font-size: 0.8rem; font-weight: 700;">#0D9488</span>
+              </div>
+              <div class="color-info">
+                <div>
+                  <strong style="font-size: 0.9rem; display: block;">تركواز ساحلي</strong>
+                  <span style="font-size: 0.75rem; color: var(--text-muted);">Coastal Teal</span>
+                </div>
+                <button class="btn-copy-hex" onclick="copyColorHex('#0D9488')">نسخ</button>
+              </div>
+            </div>
+
+            <div class="color-swatch-card">
+              <div class="color-preview-box" style="background: #FFFFFF; border: 1px solid #E2E8F0;">
+                <span class="num-en" style="color: #0F172A; font-size: 0.8rem;">#FFFFFF</span>
+              </div>
+              <div class="color-info">
+                <div>
+                  <strong style="font-size: 0.9rem; display: block;">أبيض ناصع</strong>
+                  <span style="font-size: 0.75rem; color: var(--text-muted);">Pure Surface</span>
+                </div>
+                <button class="btn-copy-hex" onclick="copyColorHex('#FFFFFF')">نسخ</button>
+              </div>
+            </div>
+
+            <div class="color-swatch-card">
+              <div class="color-preview-box" style="background: #475569;">
+                <span class="num-en" style="color: #FFFFFF; font-size: 0.8rem;">#475569</span>
+              </div>
+              <div class="color-info">
+                <div>
+                  <strong style="font-size: 0.9rem; display: block;">رمادي أردوازي</strong>
+                  <span style="font-size: 0.75rem; color: var(--text-muted);">Slate Text</span>
+                </div>
+                <button class="btn-copy-hex" onclick="copyColorHex('#475569')">نسخ</button>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      <!-- منظومة الخطوط والطباعة الرقمية (Typography) -->
+      <section style="margin-bottom: 5rem;">
+        <div class="section-header">
+          <span class="section-tag">النظام الطباعي</span>
+          <h2 class="section-title">منظومة الخطوط المعتمدة (Google Fonts)</h2>
+          <p class="section-subtitle">تناغم عالي الدقة بين العربية الحديثة والأرقام الهندسية اللاتينية.</p>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+          
+          <div class="glass-card">
+            <span class="badge badge-primary" style="margin-bottom: 1rem;">الخط العربي الرئيسي</span>
+            <h3 style="font-size: 1.5rem; margin-bottom: 0.5rem;">IBM Plex Sans Arabic</h3>
+            <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 1.5rem;">
+              خط هندسي عربي عالي المقروئية على الشاشات والمطبوعات، معتمد في كافة الواجهات والأزرار والتقارير.
+            </p>
+
+            <div style="display: flex; flex-direction: column; gap: 1rem; padding: 1rem; background: rgba(255,255,255,0.03); border-radius: var(--radius-md);">
+              <div>
+                <span style="font-size: 0.75rem; color: var(--text-muted);">Bold 700:</span>
+                <div style="font-weight: 700; font-size: 1.25rem;">باكية.. عربيتك في أمان الأمان</div>
+              </div>
+              <div>
+                <span style="font-size: 0.75rem; color: var(--text-muted);">SemiBold 600:</span>
+                <div style="font-weight: 600; font-size: 1.1rem;">منظومة المواقف الذكية لمحافظة الإسكندرية</div>
+              </div>
+              <div>
+                <span style="font-size: 0.75rem; color: var(--text-muted);">Regular 400:</span>
+                <div style="font-weight: 400; font-size: 0.95rem; color: var(--text-secondary);">
+                  حلول هندسية ذكية تضمن مضاعفة السعة الاستيعابية للجراجات وفك الاختناقات المرورية على المحاور الحيوية.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="glass-card">
+            <span class="badge badge-secondary" style="margin-bottom: 1rem;">خط الأرقام والرموز اللاتينية</span>
+            <h3 style="font-size: 1.5rem; margin-bottom: 0.5rem;" class="num-en">Space Grotesk</h3>
+            <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 1.5rem;">
+              خط تقني أحادي الطابع للأرقام والإحصائيات والأسعار والإحداثيات الجغرافية بدقة تامة.
+            </p>
+
+            <div style="display: flex; flex-direction: column; gap: 1rem; padding: 1rem; background: rgba(255,255,255,0.03); border-radius: var(--radius-md);">
+              <div>
+                <span style="font-size: 0.75rem; color: var(--text-muted);">KPIs & Big Numbers:</span>
+                <div class="num-en" style="font-size: 1.75rem; font-weight: 700; color: var(--brand-primary);">450 BAYS &bull; 1,500 SQM</div>
+              </div>
+              <div>
+                <span style="font-size: 0.75rem; color: var(--text-muted);">Financials & Prices:</span>
+                <div class="num-en" style="font-size: 1.2rem; font-weight: 600; color: var(--brand-gold);">EGP 21,870,000 / YEAR</div>
+              </div>
+              <div>
+                <span style="font-size: 0.75rem; color: var(--text-muted);">Coordinates & Code:</span>
+                <div class="num-en" style="font-size: 0.95rem; color: var(--brand-secondary);">LAT: 31.2156° N | LON: 29.9553° E</div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- معاينة أيقونة التطبيق وبطاقة باكية فالييه الذكية -->
+      <section style="margin-bottom: 3rem;">
+        <div class="section-header">
+          <span class="section-tag">التطبيقات الميدانية</span>
+          <h2 class="section-title">أيقونة التطبيق وبطاقة الفالييه الذكية (NFC Card)</h2>
+          <p class="section-subtitle">تصاميم رقمية ومادية تعكس الفخامة والاحترافية أمام العملاء والمستثمرين.</p>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: center;">
+          
+          <!-- معاينة أيقونة التطبيق -->
+          <div class="glass-card" style="text-align: center; padding: 3rem 2rem;">
+            <div class="app-icon-mockup">
+              <div class="pakya-3d-scene">
+                <div class="pakya-3d-logo compact">
+                  <span class="logo-bracket-left" style="font-size: 1.4rem;">[</span>
+                  <div class="logo-p-core pakya-p-svg-container"></div>
+                  <span class="logo-bracket-right" style="font-size: 1.4rem;">]</span>
+                </div>
+              </div>
+            </div>
+            
+            <h3 style="font-size: 1.3rem; margin-bottom: 0.4rem;">أيقونة تطبيق باكية (Mobile App Icon)</h3>
+            <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 1rem;">
+              تصميم هندسي متوازن بحواف دائرية (Squircle) مع توهج نيون داخلي يبرز بين التطبيقات على شاشات الهواتف.
+            </p>
+            <span class="badge badge-primary">iOS & Android Adaptive</span>
+          </div>
+
+          <!-- معاينة بطاقة فالييه الذكية -->
+          <div class="glass-card" style="text-align: center; padding: 3rem 2rem;">
+            
+            <div class="smart-card-preview">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div style="display: flex; align-items: center; gap: 0.4rem;">
+                  <strong style="font-size: 1.1rem; color: #FFFFFF;">باكية</strong>
+                  <span class="num-en" style="color: var(--brand-primary); font-weight: 700;">VALET</span>
+                </div>
+                <div style="font-size: 1.2rem; color: #38BDF8;">📶 NFC</div>
+              </div>
+
+              <!-- شريحة البطاقة -->
+              <div style="display: flex; align-items: center; justify-content: space-between; margin: 1rem 0;">
+                <div style="width: 42px; height: 32px; background: linear-gradient(135deg, #F59E0B, #D97706); border-radius: 6px; box-shadow: inset 0 0 4px rgba(0,0,0,0.4);"></div>
+                <div class="num-en" style="font-size: 1.1rem; letter-spacing: 2px; color: #94A3B8;">8840 9210 4501 2026</div>
+              </div>
+
+              <div style="display: flex; justify-content: space-between; align-items: flex-end;">
+                <div style="text-align: right;">
+                  <div style="font-size: 0.65rem; color: #64748B;">MEMBER NAME / VIP</div>
+                  <div style="font-size: 0.85rem; font-weight: 600;">المهندس المستثمر</div>
+                </div>
+                <div style="text-align: left;" class="num-en">
+                  <div style="font-size: 0.65rem; color: #64748B;">EXPIRES</div>
+                  <div style="font-size: 0.85rem; font-weight: 600;">11/36</div>
+                </div>
+              </div>
+            </div>
+
+            <div style="margin-top: 1.5rem;">
+              <h3 style="font-size: 1.3rem; margin-bottom: 0.4rem;">بطاقة الدخول الذكية (Pakya Smart NFC Card)</h3>
+              <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 1rem;">
+                بطاقة لا تلامسية فائقة الأمان تسلم للعملاء والمشتركين لاستلام وتسليم السيارة من الفالييه فوراً.
+              </p>
+              <span class="badge badge-gold">RFID + NFC + Encrypted QR</span>
+            </div>
+
+          </div>
+
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- التذييل الموحد -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <div style="display: flex; align-items: center; gap: 0.6rem; margin-bottom: 1rem;">
+            <div class="pakya-3d-scene">
+              <div class="pakya-3d-logo compact">
+                <span class="logo-bracket-left">[</span>
+                <div class="logo-p-core pakya-p-svg-container"></div>
+                <span class="logo-bracket-right">]</span>
+              </div>
+            </div>
+            <strong style="font-size: 1.2rem; color: var(--text-primary);">باكية | <span class="num-en">Pakya</span></strong>
+          </div>
+          <p style="font-size: 0.9rem; line-height: 1.7; margin-bottom: 1.25rem; color: var(--text-secondary);">
+            منظومة المواقف الذكية لمحافظة الإسكندرية — دليل الهوية البصرية والمواصفات القياسية المعتمدة.
+          </p>
+        </div>
+        <div class="footer-col">
+          <h4>أقسام المنصة</h4>
+          <ul>
+            <li><a href="index.html">الرئيسية</a></li>
+            <li><a href="map.html">الخريطة التفاعلية</a></li>
+            <li><a href="technical.html">الدراسة الفنية</a></li>
+            <li><a href="financials.html">الجدوى المالية</a></li>
+            <li><a href="brand.html">الهوية البصرية</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>أصول الهوية</h4>
+          <ul>
+            <li><a href="#brand-showcase-scene">الشعار الـ 3D التفاعلي</a></li>
+            <li><a href="BRAND_GUIDELINES.md" target="_blank">دليل الهوية الكامل (.MD)</a></li>
+            <li><a href="#toastCopy">لوحات الألوان المزدوجة</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>الاعتماد القياسي</h4>
+          <p style="font-size: 0.85rem; line-height: 1.6; color: var(--text-secondary); margin-bottom: 0.75rem;">
+            تم تصميم الهوية البصرية وفق معايير التصميم العالمي لمشروعات النقل والتنقل الحضري الذكي لعام 2026.
+          </p>
+          <span class="badge badge-primary">Smart Mobility Brand</span>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <div>جميع الحقوق محفوظة © 2026 لمشروع «باكية | Pakya» — محافظة الإسكندرية</div>
+        <div>الإصدار: <span class="num-en">v1.0.0</span></div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/main.js"></script>
+  <script>
+    // منطق نسخ كود اللون HEX بنقرة واحدة
+    function copyColorHex(hex) {
+      navigator.clipboard.writeText(hex).then(() => {
+        const toast = document.getElementById('toastCopy');
+        toast.textContent = `تم نسخ كود اللون (${hex}) بنجاح! 📋`;
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 2500);
+      }).catch(err => {
+        console.error('Copy failed:', err);
+      });
+    }
+
+    // منطق التفاعل مع زوايا الشعار الـ 3D
+    document.addEventListener('DOMContentLoaded', () => {
+      const angleBtns = document.querySelectorAll('.angle-control-btn');
+      const logo = document.getElementById('brand-interactive-logo');
+
+      angleBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          angleBtns.forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+
+          const angle = btn.getAttribute('data-angle');
+          logo.classList.remove('auto-float');
+          logo.style.transition = 'transform 0.6s cubic-bezier(0.16, 1, 0.3, 1)';
+
+          if (angle === 'float') {
+            logo.style.transform = '';
+            logo.classList.add('auto-float');
+          } else if (angle === 'front') {
+            logo.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)';
+          } else if (angle === 'iso-right') {
+            logo.style.transform = 'perspective(1000px) rotateX(15deg) rotateY(-28deg) translateZ(20px)';
+          } else if (angle === 'iso-left') {
+            logo.style.transform = 'perspective(1000px) rotateX(15deg) rotateY(28deg) translateZ(20px)';
+          } else if (angle === 'top') {
+            logo.style.transform = 'perspective(1000px) rotateX(45deg) rotateY(0deg) scale3d(1.05, 1.05, 1.05)';
+          }
+        });
+      });
+    });
+  </script>
+</body>
+</html>

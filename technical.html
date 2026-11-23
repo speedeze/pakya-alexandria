@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>الدراسة الفنية ومنظومة باكية فالييه — باكية | Pakya</title>
+  <meta name="description" content="الدراسة الفنية والهندسية لجراجات باكية الذكية: المقطع الإنشائي، الروافع الهيدروليكية لسعة 450 سيارة، ومنظومة أسطول السكوترات والتطبيقات الرقمية.">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    /* تنسيقات المقطع الهندسي التفاعلي للمبنى */
+    .cross-section-container {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 2rem;
+      align-items: center;
+      margin-top: 2rem;
+    }
+    .building-diagram {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      background: rgba(0, 0, 0, 0.25);
+      padding: 1.5rem;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-subtle);
+      position: relative;
+    }
+    .floor-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem 1.25rem;
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      cursor: pointer;
+      transition: all var(--transition-fast);
+      position: relative;
+    }
+    .floor-strip:hover, .floor-strip.active {
+      border-color: var(--brand-primary);
+      transform: translateX(-6px);
+      box-shadow: 0 4px 15px var(--brand-glow);
+    }
+    .floor-strip.active {
+      background: rgba(var(--brand-primary-rgb), 0.12);
+    }
+    .floor-level {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 0.85rem;
+      color: var(--brand-secondary);
+      background: rgba(255, 255, 255, 0.05);
+      padding: 4px 10px;
+      border-radius: var(--radius-sm);
+    }
+    .floor-title {
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: var(--text-primary);
+    }
+    .floor-icon {
+      font-size: 1.2rem;
+    }
+    /* تبويبات المنظومة الرقمية */
+    .tech-tabs-header {
+      display: flex;
+      gap: 0.75rem;
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 1rem;
+      margin-bottom: 2rem;
+      overflow-x: auto;
+    }
+    .tech-tab-btn {
+      padding: 0.75rem 1.5rem;
+      border-radius: var(--radius-full);
+      font-size: 0.95rem;
+      font-weight: 600;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all var(--transition-fast);
+      white-space: nowrap;
+    }
+    .tech-tab-btn:hover, .tech-tab-btn.active {
+      color: #090D16;
+      background: var(--brand-primary);
+      border-color: var(--brand-primary);
+      box-shadow: 0 4px 15px var(--brand-glow);
+    }
+    [data-theme="light"] .tech-tab-btn.active {
+      color: #FFFFFF;
+      background: var(--text-primary);
+    }
+    .tech-tab-pane {
+      display: none;
+    }
+    .tech-tab-pane.active {
+      display: block;
+      animation: fadeIn 0.3s ease;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="ambient-glow"></div>
+
+  <!-- شريط التنقل -->
+  <header class="site-header">
+    <div class="reading-progress-bar"></div>
+    <div class="nav-container">
+      <nav class="nav-glass-bar">
+        <a href="index.html" class="nav-brand">
+          <div class="pakya-3d-scene">
+            <div class="pakya-3d-logo compact auto-float">
+              <span class="logo-bracket-left">[</span>
+              <div class="logo-p-core pakya-p-svg-container"></div>
+              <span class="logo-bracket-right">]</span>
+            </div>
+          </div>
+          <div class="brand-text">
+            <div class="brand-name">
+              <span>باكية</span>
+              <span class="num-en">Pakya</span>
+              <span class="badge-gov">الإسكندرية</span>
+            </div>
+            <span class="brand-tagline">الدراسة الفنية والـ Valet</span>
+          </div>
+        </a>
+
+        <div class="nav-menu-wrapper">
+          <div class="nav-active-pill"></div>
+          <ul class="nav-links">
+            <li class="nav-item"><a href="index.html" class="nav-link">الرئيسية</a></li>
+            <li class="nav-item"><a href="map.html" class="nav-link">الخريطة التفاعلية</a></li>
+            <li class="nav-item"><a href="technical.html" class="nav-link active">الدراسة الفنية</a></li>
+            <li class="nav-item"><a href="financials.html" class="nav-link">الجدوى المالية</a></li>
+            <li class="nav-item"><a href="brand.html" class="nav-link">الهوية البصرية</a></li>
+          </ul>
+        </div>
+
+        <div class="nav-actions">
+          <button class="btn-icon theme-toggle" aria-label="تبديل الوضع">
+            <span class="theme-icon"></span>
+          </button>
+          <button class="btn-icon btn-print" title="طباعة الدراسة الفنية" aria-label="طباعة">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="6 9 6 2 18 2 18 9"></polyline>
+              <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+              <rect x="6" y="14" width="12" height="8"></rect>
+            </svg>
+          </button>
+          <button class="btn-icon btn-mobile-toggle" aria-label="فتح القائمة">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <!-- الموبايل دراور -->
+  <div class="mobile-drawer-overlay"></div>
+  <aside class="mobile-drawer">
+    <div class="drawer-header">
+      <div class="brand-name"><span>باكية</span> <span class="num-en">Pakya</span></div>
+      <button class="btn-icon btn-drawer-close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+    </div>
+    <ul class="drawer-nav-links">
+      <li><a href="index.html" class="drawer-nav-link"><span>الرئيسية</span> <span>🏠</span></a></li>
+      <li><a href="map.html" class="drawer-nav-link"><span>الخريطة التفاعلية</span> <span>🗺️</span></a></li>
+      <li><a href="technical.html" class="drawer-nav-link active"><span>الدراسة الفنية</span> <span>⚙️</span></a></li>
+      <li><a href="financials.html" class="drawer-nav-link"><span>الجدوى المالية</span> <span>📈</span></a></li>
+      <li><a href="brand.html" class="drawer-nav-link"><span>الهوية البصرية</span> <span>🎨</span></a></li>
+    </ul>
+  </aside>
+
+  <!-- محتوى الصفحة الرئيسي -->
+  <main style="padding-top: calc(var(--nav-height) + 2rem); padding-bottom: 5rem;">
+    <div class="container">
+      
+      <!-- عنوان الصفحة -->
+      <div class="section-header" style="margin-bottom: 3rem;">
+        <span class="section-tag">الهندسة الإنشائية والروافع الذكية</span>
+        <h1 class="section-title">الدراسة الفنية ومنظومة «باكية فالييه»</h1>
+        <p class="section-subtitle">
+          مواصفات المبنى الذكي النموذجي على مساحة 1,500 م²، مضاعفة السعة لـ 450 سيارة بروافع هيدروليكية ثلاثية، والتحكم السحابي الكامل عبر أسطول السكوترات الكهربائية.
+        </p>
+      </div>
+
+      <!-- المقطع الهندسي التفاعلي للمبنى (Interactive Building Cross-Section) -->
+      <section style="margin-bottom: 5rem;">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; flex-wrap: wrap; gap: 1rem;">
+          <div>
+            <h2 style="font-size: 1.6rem; color: var(--text-primary);">المقطع المعماري التفاعلي للنموذج القياسي</h2>
+            <p style="font-size: 0.95rem; color: var(--text-secondary);">انقر على أي طابق لاستعراض تجهيزاته الهندسية وخدماته المتكاملة.</p>
+          </div>
+          <div style="display: flex; gap: 0.5rem;">
+            <span class="badge badge-primary">مساحة الأرض: 1,500 م²</span>
+            <span class="badge badge-gold">السعة: 450 مركبة</span>
+          </div>
+        </div>
+
+        <div class="cross-section-container">
+          <!-- مخطط الطوابق الرأسي -->
+          <div class="building-diagram" id="floors-diagram">
+            
+            <div class="floor-strip" data-floor="roof">
+              <div style="display: flex; align-items: center; gap: 0.75rem;">
+                <span class="floor-icon">☕</span>
+                <span class="floor-title">السطح (الروف): كافيه ومطعم سياحي بانورامي</span>
+              </div>
+              <span class="floor-level">ROOF</span>
+            </div>
+
+            <div class="floor-strip" data-floor="admin">
+              <div style="display: flex; align-items: center; gap: 0.75rem;">
+                <span class="floor-icon">🏛️</span>
+                <span class="floor-title">الدور 4: إدارة العمليات، مكتب المرور، وغرفة التحكم الذكية</span>
+              </div>
+              <span class="floor-level">LVL 4</span>
+            </div>
+
+            <div class="floor-strip active" data-floor="parking-top">
+              <div style="display: flex; align-items: center; gap: 0.75rem;">
+                <span class="floor-icon">🚗</span>
+                <span class="floor-title">الأدوار 1–3: باكيات انتظار بروافع هيدروليكية ثلاثية</span>
+              </div>
+              <span class="floor-level">LVL 1 - 3</span>
+            </div>
+
+            <div class="floor-strip" data-floor="ground">
+              <div style="display: flex; align-items: center; gap: 0.75rem;">
+                <span class="floor-icon">🛵</span>
+                <span class="floor-title">الدور الأرضي: بوابات LPR وكاونتر الفالييه ومحطة السكوترات</span>
+              </div>
+              <span class="floor-level">GROUND</span>
+            </div>
+
+            <div class="floor-strip" data-floor="basement">
+              <div style="display: flex; align-items: center; gap: 0.75rem;">
+                <span class="floor-icon">⚡</span>
+                <span class="floor-title">البدرومات (-1، -2): شحن فائق للـ EV، مغسلة صديقة للبيئة وصيانة</span>
+              </div>
+              <span class="floor-level">B1 - B2</span>
+            </div>
+
+          </div>
+
+          <!-- بطاقة تفاصيل الطابق المحدد تفاعلياً -->
+          <div class="glass-card" id="floor-detail-card" style="min-height: 380px; display: flex; flex-direction: column; justify-content: center;">
+            <div style="display: inline-flex; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem;">
+              <span class="badge badge-primary" id="card-floor-badge">الأدوار المتكررة (1 - 3)</span>
+              <span class="badge badge-gold" id="card-floor-cap">سعة 270 سيارة</span>
+            </div>
+            
+            <h3 id="card-floor-title" style="font-size: 1.5rem; margin-bottom: 1rem; color: var(--text-primary);">منظومة الروافع الهيدروليكية الثلاثية (Triple Stackers)</h3>
+            <p id="card-floor-desc" style="font-size: 0.95rem; line-height: 1.7; color: var(--text-secondary); margin-bottom: 1.5rem;">
+              تستغل الأدوار المتكررة تقنية الروافع الميكانيكية الهيدروليكية ثلاثية المستويات، بحيث تستوعب كل مساحة سيارة واحدة 3 سيارات رأسياً بكل أمان. كل باكية مزودة بكاميرا ذكية عالية الدقة للتعرف على لوحة المركبة (LPR)، وحساس ضوئي علوي يتغير لونه آلياً (أخضر=متاح، أحمر=مشغول، أزرق=مخصص لذوي الهمم أو فالييه).
+            </p>
+
+            <div id="card-floor-specs" style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; background: rgba(255,255,255,0.03); padding: 1rem; border-radius: var(--radius-md); border: 1px solid var(--border-subtle);">
+              <div>
+                <span style="font-size: 0.75rem; color: var(--text-muted); display: block;">زمن الصعود/الهبوط</span>
+                <strong class="num-en" style="color: var(--brand-primary); font-size: 1rem;">38 Seconds</strong>
+              </div>
+              <div>
+                <span style="font-size: 0.75rem; color: var(--text-muted); display: block;">معايير الأمان</span>
+                <strong style="color: var(--brand-secondary); font-size: 0.95rem;">قفل ميكانيكي آلي مزدوج</strong>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- مقارنة السعة الهندسية (Chart.js) -->
+      <section id="stackers" style="margin-bottom: 5rem; padding: 3rem 0; background: rgba(0, 0, 0, 0.15); border-radius: var(--radius-lg); border: 1px solid var(--border-subtle);">
+        <div class="container">
+          <div style="display: grid; grid-template-columns: 1fr 1.2fr; gap: 3rem; align-items: center;">
+            
+            <div>
+              <span class="section-tag">الكفاءة الفراغية القصوى</span>
+              <h2 style="font-size: 2rem; margin-bottom: 1rem; color: var(--text-primary);">مقارنة السعة الهندسية: كيف نحقق 450 سيارة في 1500م²؟</h2>
+              <p style="font-size: 1rem; line-height: 1.8; color: var(--text-secondary); margin-bottom: 1.5rem;">
+                في الأراضي الحضرية النادرة بالإسكندرية، لا يمكن الاعتماد على المواقف السطحية (التي تستوعب 65 سيارة فقط) أو المباني الخرسانية التقليدية برامبات صعود تبتلع 45% من مساحة البناء.
+              </p>
+              
+              <div style="display: flex; flex-direction: column; gap: 1rem;">
+                <div style="background: rgba(255,255,255,0.03); padding: 1rem; border-radius: var(--radius-md); border-right: 4px solid #94A3B8;">
+                  <strong style="color: #94A3B8;">الموقف السطحي التقليدي:</strong>
+                  <div style="font-size: 0.85rem; color: var(--text-muted);">65 سيارة فقط (إهدار للمساحة الحضرية النادرة).</div>
+                </div>
+
+                <div style="background: rgba(255,255,255,0.03); padding: 1rem; border-radius: var(--radius-md); border-right: 4px solid #38BDF8;">
+                  <strong style="color: #38BDF8;">الجراج الخرساني التقليدي:</strong>
+                  <div style="font-size: 0.85rem; color: var(--text-muted);">160 سيارة (رامبات الصعود ومسارات المناورة تلتهم معظم المساحة).</div>
+                </div>
+
+                <div style="background: rgba(var(--brand-primary-rgb), 0.1); padding: 1rem; border-radius: var(--radius-md); border-right: 4px solid var(--brand-primary);">
+                  <strong style="color: var(--brand-primary);">جراج «باكية» الهيدروليكي الذكي:</strong>
+                  <div style="font-size: 0.85rem; color: var(--text-primary); font-weight: 500;">
+                    450 سيارة كاملة (+300% مضاعفة للسعة، مصاعد سيارات رأسية، وحساسات ذكية).
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- حاوية الرسم البياني Chart.js -->
+            <div class="glass-card" style="padding: 1.5rem; height: 380px; position: relative;">
+              <h3 style="font-size: 1.1rem; margin-bottom: 1rem; text-align: center;">مقارنة الطاقة الاستيعابية لنفس قطعة الأرض (1,500 م²)</h3>
+              <div style="height: 290px; width: 100%;">
+                <canvas id="capacityChart"></canvas>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      <!-- المنظومة الرقمية وتبويبات الفالييه والتحكم السحابي -->
+      <section style="margin-bottom: 4rem;">
+        <div class="section-header">
+          <span class="section-tag">المنظومة الرقمية والتنقل الذكي</span>
+          <h2 class="section-title">ثلاث ركائز تقنية تقود تشغيل «باكية»</h2>
+          <p class="section-subtitle">تكامل لحظي بين قائد المركبة، أسطول الفالييه الميداني بالسكوترات، وغرفة التحكم المركزية.</p>
+        </div>
+
+        <!-- أزرار التبويبات -->
+        <div class="tech-tabs-header">
+          <button class="tech-tab-btn active" data-tab="tab-client">📱 1. تطبيق العميل (Pakya App)</button>
+          <button class="tech-tab-btn" data-tab="tab-valet">🛵 2. تطبيق باكية فالييه والأسطول</button>
+          <button class="tech-tab-btn" data-tab="tab-admin">🖥️ 3. لوحة الإدارة والتحكم السحابي</button>
+        </div>
+
+        <!-- محتوى التبويب 1: تطبيق العميل -->
+        <div class="tech-tab-pane active" id="tab-client">
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem; align-items: center;">
+            <div class="glass-card" style="padding: 2.5rem;">
+              <span class="badge badge-primary" style="margin-bottom: 1rem;">تجربة مستخدم بدون لمس</span>
+              <h3 style="font-size: 1.5rem; margin-bottom: 1rem;">حجز فوري وتوجيه ذكي ودفع لا تلامسي</h3>
+              <ul style="display: flex; flex-direction: column; gap: 0.85rem; font-size: 0.95rem; line-height: 1.7; color: var(--text-secondary); list-style: none;">
+                <li style="display: flex; gap: 0.5rem; align-items: flex-start;">
+                  <span style="color: var(--brand-primary); font-weight: 700;">✓</span>
+                  <div><strong>الحجز المسبق والتأكيد اللحظي:</strong> حجز باكية قبل الانطلاق مع تمديد مجاني لـ 15 دقيقة للوصول.</div>
+                </li>
+                <li style="display: flex; gap: 0.5rem; align-items: flex-start;">
+                  <span style="color: var(--brand-primary); font-weight: 700;">✓</span>
+                  <div><strong>ملاحة داخلية بتقنية البلوتوث (BLE Beacons):</strong> ترشدك بدقة متناهية إلى رقم الباكية المحجوزة دون تشتت.</div>
+                </li>
+                <li style="display: flex; gap: 0.5rem; align-items: flex-start;">
+                  <span style="color: var(--brand-primary); font-weight: 700;">✓</span>
+                  <div><strong>دفع رقمي فوري:</strong> الربط التلقائي مع المحافظ الإلكترونية، بطاقات ميزة، فيزا، وإنستاباي (InstaPay).</div>
+                </li>
+                <li style="display: flex; gap: 0.5rem; align-items: flex-start;">
+                  <span style="color: var(--brand-primary); font-weight: 700;">✓</span>
+                  <div><strong>طلب الفالييه بضغطة زر:</strong> حدد موقعك في أي مطعم أو عيادة أو متجر، ويصلك كابتن الفالييه خلال دقائق.</div>
+                </li>
+              </ul>
+            </div>
+
+            <div class="glass-card" style="padding: 2.5rem; text-align: center; border-color: rgba(0, 229, 153, 0.3);">
+              <div style="font-size: 3rem; margin-bottom: 1rem;">📱</div>
+              <h4 style="font-size: 1.2rem; margin-bottom: 0.5rem;">واجهة التطبيق الذكي</h4>
+              <p style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 1.5rem;">
+                تطبيق مصمم وفق أعلى معايير الـ UX/UI ليعمل بكفاءة فائقة على iOS و Android وشاشات السيارات (Apple CarPlay و Android Auto).
+              </p>
+              <div style="display: flex; justify-content: center; gap: 0.5rem;">
+                <span class="badge badge-secondary">Apple CarPlay</span>
+                <span class="badge badge-secondary">Android Auto</span>
+                <span class="badge badge-primary">iOS & Android</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- محتوى التبويب 2: تطبيق الفالييه والأسطول -->
+        <div class="tech-tab-pane" id="tab-valet">
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem; align-items: center;">
+            <div class="glass-card" style="padding: 2.5rem;">
+              <span class="badge badge-gold" style="margin-bottom: 1rem;">خدمة باكية فالييه | Pakya Valet</span>
+              <h3 style="font-size: 1.5rem; margin-bottom: 1rem;">أسطول السكوترات الكهربائية وسرعة الاستجابة</h3>
+              <ul style="display: flex; flex-direction: column; gap: 0.85rem; font-size: 0.95rem; line-height: 1.7; color: var(--text-secondary); list-style: none;">
+                <li style="display: flex; gap: 0.5rem; align-items: flex-start;">
+                  <span style="color: var(--brand-gold); font-weight: 700;">🛵</span>
+                  <div><strong>سكوترات كهربائية قابلة للطي:</strong> يحملها كابتن الفالييه ويضعها بحقيبة سيارة العميل، ليعود بها إلى الجراج بعد تسليم المركبة.</div>
+                </li>
+                <li style="display: flex; gap: 0.5rem; align-items: flex-start;">
+                  <span style="color: var(--brand-gold); font-weight: 700;">⏱️</span>
+                  <div><strong>متوسط زمن الاستلام/التسليم:</strong> أقل من 4 دقائق في محيط كيلومترين من أي جراج من الـ 11 جراجاً.</div>
+                </li>
+                <li style="display: flex; gap: 0.5rem; align-items: flex-start;">
+                  <span style="color: var(--brand-gold); font-weight: 700;">🛡️</span>
+                  <div><strong>فحص رقمي مصور وتأمين شامل:</strong> توثيق فوري لحالة السيارة من خلال 4 صور رقمية مشفرة ببطاقة NFC قبل استلام المفتاح.</div>
+                </li>
+                <li style="display: flex; gap: 0.5rem; align-items: flex-start;">
+                  <span style="color: var(--brand-gold); font-weight: 700;">👔</span>
+                  <div><strong>طاقم مدرب ومؤهل:</strong> كباتن معتمدون أمنياً وفنياً بزيهم الفسفوري العاكس للرؤية الليلية.</div>
+                </li>
+              </ul>
+            </div>
+
+            <div class="glass-card" style="padding: 2.5rem; text-align: center; border-color: rgba(245, 158, 11, 0.3);">
+              <div style="font-size: 3rem; margin-bottom: 1rem;">🛵</div>
+              <h4 style="font-size: 1.2rem; margin-bottom: 0.5rem;">مواصفات سكوتر باكية فالييه</h4>
+              <p style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 1.5rem;">
+                سكوتر فائق الخفة (12 كجم)، مدى سير 45 كم للشحنة الواحدة، محرك صامت خالي من الانبعاثات الكربونية مع تتبع GPS متصل سحابياً.
+              </p>
+              <div style="display: flex; justify-content: center; gap: 0.5rem; flex-wrap: wrap;">
+                <span class="badge badge-gold">100% كهربائي</span>
+                <span class="badge badge-secondary">قابل للطي بحقيبة السيارة</span>
+                <span class="badge badge-primary">GPS تتبع لحظي</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- محتوى التبويب 3: لوحة الإدارة السحابية -->
+        <div class="tech-tab-pane" id="tab-admin">
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem; align-items: center;">
+            <div class="glass-card" style="padding: 2.5rem;">
+              <span class="badge badge-secondary" style="margin-bottom: 1rem;">الذكاء الاصطناعي والربط المؤسسي</span>
+              <h3 style="font-size: 1.5rem; margin-bottom: 1rem;">التحكم المركزي والربط مع مرور الإسكندرية</h3>
+              <ul style="display: flex; flex-direction: column; gap: 0.85rem; font-size: 0.95rem; line-height: 1.7; color: var(--text-secondary); list-style: none;">
+                <li style="display: flex; gap: 0.5rem; align-items: flex-start;">
+                  <span style="color: var(--brand-secondary); font-weight: 700;">📊</span>
+                  <div><strong>لوحة مؤشرات حية (Live Telemetry):</strong> مراقبة مستمرة للـ 4,950 باكية في كافة المواقع الـ 11 في شاشة مركزية واحدة.</div>
+                </li>
+                <li style="display: flex; gap: 0.5rem; align-items: flex-start;">
+                  <span style="color: var(--brand-secondary); font-weight: 700;">🚦</span>
+                  <div><strong>التكامل مع شاشات الإرشاد المروري على الكورنيش:</strong> توجيه المركبات آلياً لأقرب جراج به سعة شاغرة لمنع التكدس.</div>
+                </li>
+                <li style="display: flex; gap: 0.5rem; align-items: flex-start;">
+                  <span style="color: var(--brand-secondary); font-weight: 700;">📈</span>
+                  <div><strong>محرك التسعير الديناميكي (Dynamic Pricing):</strong> تعديل تسعير الانتظار تلقائياً في أوقات الفعاليات والمواسم السياحية.</div>
+                </li>
+                <li style="display: flex; gap: 0.5rem; align-items: flex-start;">
+                  <span style="color: var(--brand-secondary); font-weight: 700;">🔧</span>
+                  <div><strong>الصيانة التنبؤية (Predictive Maintenance):</strong> مستشعرات اهتزاز وحرارة لمضخات الهيدروليك تكشف الأعطال قبل حدوثها.</div>
+                </li>
+              </ul>
+            </div>
+
+            <div class="glass-card" style="padding: 2.5rem; text-align: center; border-color: rgba(56, 189, 248, 0.3);">
+              <div style="font-size: 3rem; margin-bottom: 1rem;">🖥️</div>
+              <h4 style="font-size: 1.2rem; margin-bottom: 0.5rem;">غرفة العمليات المركزية</h4>
+              <p style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 1.5rem;">
+                ربط سحابي مشفر مع السيرفرات الآمنة، ولوحات قياس لنسب الإشغال والتحصيلات المالية بالتعاون مع محافظة الإسكندرية.
+              </p>
+              <div style="display: flex; justify-content: center; gap: 0.5rem;">
+                <span class="badge badge-primary">سيرفرات سحابية آمنة</span>
+                <span class="badge badge-secondary">تكامل API مع المرور</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+    </div>
+  </main>
+
+  <!-- التذييل الموحد -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <div style="display: flex; align-items: center; gap: 0.6rem; margin-bottom: 1rem;">
+            <div class="pakya-3d-scene">
+              <div class="pakya-3d-logo compact">
+                <span class="logo-bracket-left">[</span>
+                <div class="logo-p-core pakya-p-svg-container"></div>
+                <span class="logo-bracket-right">]</span>
+              </div>
+            </div>
+            <strong style="font-size: 1.2rem; color: var(--text-primary);">باكية | <span class="num-en">Pakya</span></strong>
+          </div>
+          <p style="font-size: 0.9rem; line-height: 1.7; margin-bottom: 1.25rem; color: var(--text-secondary);">
+            منظومة المواقف الذكية لمحافظة الإسكندرية — حلول هندسية متطورة، روافع هيدروليكية، وأسطول سكوترات كهربائية.
+          </p>
+        </div>
+        <div class="footer-col">
+          <h4>أقسام المنصة</h4>
+          <ul>
+            <li><a href="index.html">الرئيسية</a></li>
+            <li><a href="map.html">الخريطة التفاعلية</a></li>
+            <li><a href="technical.html">الدراسة الفنية</a></li>
+            <li><a href="financials.html">الجدوى المالية</a></li>
+            <li><a href="brand.html">الهوية البصرية</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>المحاور الفنية</h4>
+          <ul>
+            <li><a href="#floors-diagram">المقطع الإنشائي للمبنى</a></li>
+            <li><a href="#stackers">الروافع الهيدروليكية (Stackers)</a></li>
+            <li><a href="#tab-valet">أسطول سكوترات الفالييه</a></li>
+            <li><a href="#tab-admin">غرفة التحكم السحابي</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>الأمان والسلامة</h4>
+          <p style="font-size: 0.85rem; line-height: 1.6; color: var(--text-secondary); margin-bottom: 0.75rem;">
+            مطابقة لأكواد الحريق والدفاع المدني المصري (NFPA 88A) وأنظمة الإطفاء التلقائي بغاز FM200 ومستشعرات الدخان الذكية.
+          </p>
+          <span class="badge badge-primary">NFPA 88A Compliant</span>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <div>جميع الحقوق محفوظة © 2026 لمشروع «باكية | Pakya» — محافظة الإسكندرية</div>
+        <div>الإصدار: <span class="num-en">v1.0.0</span></div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/main.js"></script>
+  <script>
+    // منطق التفاعل للمقطع المعماري التفاعلي
+    const floorData = {
+      'roof': {
+        badge: 'السطح (الروف)',
+        cap: 'استثماري وسياحي',
+        title: 'روف كافيه ومطعم سياحي بانورامي مع ألواح طاقة شمسية',
+        desc: 'استغلال مساحة السطح كمنطقة استثمارية راقية تضم كافيه ومطعماً بإطلالة بانورامية ساحرة على البحر أو الميناء أو معالم المدينة، مع مظلات خلايا طاقة شمسية كهروضوئية تغذي 30% من استهلاك المبنى من الكهرباء النظيفة.',
+        spec1Title: 'مساحة الروف',
+        spec1Val: '1,200 م²',
+        spec2Title: 'توليد الطاقة الشمسية',
+        spec2Val: '85 kW/h Solar'
+      },
+      'admin': {
+        badge: 'الدور الرابع / الإداري',
+        cap: 'إدارة وخدمات مرور',
+        title: 'مقر إدارة العمليات وغرفة التحكم ومكتب المرور الذكي',
+        desc: 'يضم هذا الطابق مكاتب إدارة تشغيل الجراج، ونقطة اتصال مباشرة مع إدارة مرور الإسكندرية لإصدار التراخيص وتجديدها ودفع المخالفات، بالإضافة إلى مركز البيانات (Data Center) وسيرفرات الذكاء الاصطناعي لتحليل الفيديو والمراقبة الأمنية.',
+        spec1Title: 'خدمات المرور',
+        spec1Val: 'تجديد فوري وتراخيص',
+        spec2Title: 'التأمين الأمني',
+        spec2Val: 'ربط مباشر 24/7'
+      },
+      'parking-top': {
+        badge: 'الأدوار المتكررة (1 - 3)',
+        cap: 'سعة 270 سيارة',
+        title: 'منظومة الروافع الهيدروليكية الثلاثية (Triple Stackers)',
+        desc: 'تستغل الأدوار المتكررة تقنية الروافع الميكانيكية الهيدروليكية ثلاثية المستويات، بحيث تستوعب كل مساحة سيارة واحدة 3 سيارات رأسياً بكل أمان. كل باكية مزودة بكاميرا ذكية عالية الدقة للتعرف على لوحة المركبة (LPR)، وحساس ضوئي علوي يتغير لونه آلياً (أخضر=متاح، أحمر=مشغول، أزرق=مخصص لذوي الهمم أو فالييه).',
+        spec1Title: 'زمن الصعود/الهبوط',
+        spec1Val: '38 Seconds',
+        spec2Title: 'معايير الأمان',
+        spec2Val: 'قفل ميكانيكي آلي مزدوج'
+      },
+      'ground': {
+        badge: 'الدور الأرضي',
+        cap: 'استقبال وسرعة تدفق',
+        title: 'بوابات التعرف التلقائي وكاونتر باكية فالييه',
+        desc: 'مسارات دخول وخروج واسعة ومزودة ببوابات سريعة تعمل بتقنية التعرف على اللوحات (LPR) دون الحاجة للوقوف، مع صالة انتظار مكيفة للعملاء وكاونتر تسليم واستلام مفاتيح الفالييه، ومحطة رسو وشحن أسطول السكوترات الكهربائية.',
+        spec1Title: 'سرعة الدخول للبوابة',
+        spec1Val: 'أقل من 3 ثوانٍ',
+        spec2Title: 'محطة أسطول الفالييه',
+        spec2Val: '20 سكوتر كهربائي'
+      },
+      'basement': {
+        badge: 'البدرومات (-1، -2)',
+        cap: 'سعة 180 سيارة + خدمات',
+        title: 'محطة الشحن الفائق للـ EV والمغسلة الصديقة للبيئة',
+        desc: 'يحتوي البدروم على روافع هيدروليكية للأدوار السفلية، إلى جانب 6 شواحن فائقة السرعة للسيارات الكهربائية (DC Ultra-Fast Chargers)، ومركز غسيل وتلميع سيارات صديق للبيئة يعتمد على تدوير 80% من المياه المستعملة ومواد تنظيف قابلة للتحلل.',
+        spec1Title: 'شواحن السيارات EV',
+        spec1Val: '6 محطات DC 120kW',
+        spec2Title: 'المغسلة البيئية',
+        spec2Val: 'تدوير 80% من المياه'
+      }
+    };
+
+    const floorStrips = document.querySelectorAll('.floor-strip');
+    const badgeElem = document.getElementById('card-floor-badge');
+    const capElem = document.getElementById('card-floor-cap');
+    const titleElem = document.getElementById('card-floor-title');
+    const descElem = document.getElementById('card-floor-desc');
+    const specsElem = document.getElementById('card-floor-specs');
+
+    floorStrips.forEach(strip => {
+      strip.addEventListener('click', () => {
+        floorStrips.forEach(s => s.classList.remove('active'));
+        strip.classList.add('active');
+        const key = strip.getAttribute('data-floor');
+        const data = floorData[key];
+        if (data) {
+          badgeElem.textContent = data.badge;
+          capElem.textContent = data.cap;
+          titleElem.textContent = data.title;
+          descElem.textContent = data.desc;
+          specsElem.innerHTML = `
+            <div>
+              <span style="font-size: 0.75rem; color: var(--text-muted); display: block;">${data.spec1Title}</span>
+              <strong class="num-en" style="color: var(--brand-primary); font-size: 1rem;">${data.spec1Val}</strong>
+            </div>
+            <div>
+              <span style="font-size: 0.75rem; color: var(--text-muted); display: block;">${data.spec2Title}</span>
+              <strong style="color: var(--brand-secondary); font-size: 0.95rem;">${data.spec2Val}</strong>
+            </div>
+          `;
+        }
+      });
+    });
+
+    // تبويبات المنظومة الرقمية
+    const tabBtns = document.querySelectorAll('.tech-tab-btn');
+    const tabPanes = document.querySelectorAll('.tech-tab-pane');
+
+    tabBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        tabBtns.forEach(b => b.classList.remove('active'));
+        tabPanes.forEach(p => p.classList.remove('active'));
+
+        btn.classList.add('active');
+        const targetId = btn.getAttribute('data-tab');
+        const targetPane = document.getElementById(targetId);
+        if (targetPane) targetPane.classList.add('active');
+      });
+    });
+  </script>
+</body>
+</html>
