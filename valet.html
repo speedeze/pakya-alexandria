@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>منظومة تشغيل باكية فالييه — Pakya Valet SOP</title>
+  <meta name="description" content="الدليل التشغيلي المتكامل لخدمة باكية فالييه بالإسكندرية: مسار العميل، نموذج الفحص الذكي بكاميرات 4K، الشروط القانونية، وحاسبة تقييم الكباتن.">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    /* مسار العميل */
+    .flow-steps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.5rem;
+      margin-top: 2rem;
+      position: relative;
+    }
+    .flow-step-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 2rem 1.5rem;
+      position: relative;
+      box-shadow: var(--shadow-card);
+      transition: all var(--transition-fast);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .flow-step-card:hover {
+      border-color: var(--brand-primary);
+      transform: translateY(-5px);
+      box-shadow: var(--shadow-card), var(--shadow-glow);
+    }
+    .step-number-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: rgba(var(--brand-primary-rgb), 0.15);
+      color: var(--brand-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 1.25rem;
+      font-weight: 700;
+      border: 2px solid var(--brand-primary);
+      margin-bottom: 1.25rem;
+    }
+    .step-icon {
+      font-size: 2.2rem;
+      margin-bottom: 0.75rem;
+    }
+
+    /* حاسبة تقييم السائق */
+    .driver-calc-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 2.5rem;
+      box-shadow: var(--shadow-card);
+      backdrop-filter: blur(14px);
+    }
+    .weight-slider-group {
+      margin-bottom: 1.25rem;
+      background: rgba(255, 255, 255, 0.02);
+      padding: 1rem 1.25rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+    }
+    .weight-slider-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.5rem;
+    }
+    .weight-tag {
+      font-size: 0.75rem;
+      color: var(--brand-secondary);
+      background: rgba(56, 189, 248, 0.12);
+      padding: 2px 8px;
+      border-radius: var(--radius-full);
+      font-family: var(--font-mono);
+    }
+    .driver-score-display {
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+      text-align: center;
+      border: 2px solid var(--border-subtle);
+      transition: all var(--transition-normal);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .driver-score-display.score-green {
+      background: rgba(0, 229, 153, 0.1);
+      border-color: #00E599;
+      color: #00E599;
+      box-shadow: 0 0 25px rgba(0, 229, 153, 0.25);
+    }
+    .driver-score-display.score-yellow {
+      background: rgba(245, 158, 11, 0.1);
+      border-color: #F59E0B;
+      color: #F59E0B;
+      box-shadow: 0 0 25px rgba(245, 158, 11, 0.25);
+    }
+    .driver-score-display.score-red {
+      background: rgba(244, 63, 94, 0.1);
+      border-color: #F43F5E;
+      color: #F43F5E;
+      box-shadow: 0 0 25px rgba(244, 63, 94, 0.25);
+    }
+    .driver-score-number {
+      font-family: var(--font-mono);
+      font-size: 3.5rem;
+      font-weight: 700;
+      line-height: 1;
+      margin: 0.5rem 0;
+    }
+
+    /* بنود الفحص الذكي والالتزام */
+    .checklist-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.25rem;
+      margin-top: 1.5rem;
+    }
+    .checklist-item {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 1.25rem;
+      display: flex;
+      gap: 0.75rem;
+      align-items: flex-start;
+    }
+    .checklist-icon {
+      font-size: 1.3rem;
+      color: var(--brand-primary);
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="ambient-glow"></div>
+
+  <!-- شريط التنقل -->
+  <header class="site-header">
+    <div class="reading-progress-bar"></div>
+    <div class="nav-container">
+      <nav class="nav-glass-bar">
+        <a href="index.html" class="nav-brand">
+          <div class="pakya-3d-scene">
+            <div class="pakya-3d-logo compact auto-float">
+              <span class="logo-bracket-left">[</span>
+              <div class="logo-p-core pakya-p-svg-container"></div>
+              <span class="logo-bracket-right">]</span>
+            </div>
+          </div>
+          <div class="brand-text">
+            <div class="brand-name">
+              <span>باكية</span>
+              <span class="num-en">Pakya</span>
+              <span class="badge-gov">الإسكندرية</span>
+            </div>
+            <span class="brand-tagline">منظومة باكية فالييه</span>
+          </div>
+        </a>
+
+        <div class="nav-menu-wrapper">
+          <div class="nav-active-pill"></div>
+          <ul class="nav-links">
+            <li class="nav-item"><a href="index.html" class="nav-link">الرئيسية</a></li>
+            <li class="nav-item"><a href="map.html" class="nav-link">الخريطة التفاعلية</a></li>
+            <li class="nav-item"><a href="technical.html" class="nav-link">الدراسة الفنية</a></li>
+            <li class="nav-item"><a href="valet.html" class="nav-link active">باكية فالييه</a></li>
+            <li class="nav-item"><a href="financials.html" class="nav-link">الجدوى المالية</a></li>
+            <li class="nav-item"><a href="brand.html" class="nav-link">الهوية البصرية</a></li>
+          </ul>
+        </div>
+
+        <div class="nav-actions">
+          <button class="btn-icon theme-toggle" aria-label="تبديل الوضع">
+            <span class="theme-icon"></span>
+          </button>
+          <button class="btn-icon btn-print" title="طباعة دليل الفالييه" aria-label="طباعة">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="6 9 6 2 18 2 18 9"></polyline>
+              <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+              <rect x="6" y="14" width="12" height="8"></rect>
+            </svg>
+          </button>
+          <button class="btn-icon btn-mobile-toggle" aria-label="فتح القائمة">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <!-- الموبايل دراور -->
+  <div class="mobile-drawer-overlay"></div>
+  <aside class="mobile-drawer">
+    <div class="drawer-header">
+      <div class="brand-name"><span>باكية</span> <span class="num-en">Pakya</span></div>
+      <button class="btn-icon btn-drawer-close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+    </div>
+    <ul class="drawer-nav-links">
+      <li><a href="index.html" class="drawer-nav-link"><span>الرئيسية</span> <span>🏠</span></a></li>
+      <li><a href="map.html" class="drawer-nav-link"><span>الخريطة التفاعلية</span> <span>🗺️</span></a></li>
+      <li><a href="technical.html" class="drawer-nav-link"><span>الدراسة الفنية</span> <span>⚙️</span></a></li>
+      <li><a href="valet.html" class="drawer-nav-link active"><span>باكية فالييه</span> <span>🛵</span></a></li>
+      <li><a href="financials.html" class="drawer-nav-link"><span>الجدوى المالية</span> <span>📈</span></a></li>
+      <li><a href="brand.html" class="drawer-nav-link"><span>الهوية البصرية</span> <span>🎨</span></a></li>
+    </ul>
+  </aside>
+
+  <!-- محتوى الصفحة الرئيسي -->
+  <main style="padding-top: calc(var(--nav-height) + 2rem); padding-bottom: 5rem;">
+    <div class="container">
+      
+      <!-- عنوان الصفحة -->
+      <div class="section-header" style="margin-bottom: 3rem;">
+        <span class="section-tag">منظومة الخدمة الميدانية وأسطول السكوترات</span>
+        <h1 class="section-title">دليل تشغيل «باكية فالييه | Pakya Valet»</h1>
+        <p class="section-subtitle">
+          إجراءات التشغيل القياسية (SOP)، مسار العميل السلس، الفحص الذكي بكاميرات 4K والتوقيع الرقمي، الحماية القانونية، وحاسبة التقييم الأسبوعي لكباتن الخدمة.
+        </p>
+      </div>
+
+      <!-- 1. مسار العميل (User Flow) -->
+      <section style="margin-bottom: 5rem;">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; flex-wrap: wrap; gap: 1rem;">
+          <div>
+            <span class="section-tag">تجربة الاستخدام الرقمية</span>
+            <h2 style="font-size: 1.75rem; color: var(--text-primary);">مسار العميل الفوري (4 خطوات ذكية)</h2>
+            <p style="font-size: 0.95rem; color: var(--text-secondary);">رحلة متصلة لا تتعدى ثوانٍ معدودة تضمن عدم تعطيل حركة السير عند وجهات الوصول.</p>
+          </div>
+          <span class="badge badge-gold">متوسط زمن الاستلام: أقل من 4 دقائق</span>
+        </div>
+
+        <div class="flow-steps-grid">
+          <!-- الخطوة 1 -->
+          <div class="flow-step-card">
+            <div>
+              <div class="step-number-badge">01</div>
+              <div class="step-icon">📍</div>
+              <h3 style="font-size: 1.2rem; margin-bottom: 0.5rem;">الطلب قبل الوصول بـ 1 كم</h3>
+              <p style="font-size: 0.9rem; line-height: 1.6; color: var(--text-secondary);">
+                يحدد العميل وجهته عبر تطبيق باكية وهو على بُعد 1 كم، فيتحرك أقرب كابتن فالييه بسكوتره الكهربائي ليكون في انتظاره أمام المدخل فور وصوله.
+              </p>
+            </div>
+            <div style="margin-top: 1rem; border-top: 1px solid var(--border-subtle); padding-top: 0.75rem;">
+              <span class="badge badge-primary">GPS Geofencing</span>
+            </div>
+          </div>
+
+          <!-- الخطوة 2 -->
+          <div class="flow-step-card">
+            <div>
+              <div class="step-number-badge">02</div>
+              <div class="step-icon">🤝</div>
+              <h3 style="font-size: 1.2rem; margin-bottom: 0.5rem;">الاستلام والفحص السريع (30 ثانية)</h3>
+              <p style="font-size: 0.9rem; line-height: 1.6; color: var(--text-secondary);">
+                يضع الكابتن سكوتره القابل للطي في حقيبة السيارة، ويراجع الـ Checklist الرقمي السريع مع العميل لتأكيد الخدوش القديمة والتوقيع على الشاشة فوراً.
+              </p>
+            </div>
+            <div style="margin-top: 1rem; border-top: 1px solid var(--border-subtle); padding-top: 0.75rem;">
+              <span class="badge badge-secondary">توقيع رقمي E-Sign</span>
+            </div>
+          </div>
+
+          <!-- الخطوة 3 -->
+          <div class="flow-step-card">
+            <div>
+              <div class="step-number-badge">03</div>
+              <div class="step-icon">🛡️</div>
+              <h3 style="font-size: 1.2rem; margin-bottom: 0.5rem;">التتبع المباشر داخل الجراج</h3>
+              <p style="font-size: 0.9rem; line-height: 1.6; color: var(--text-secondary);">
+                يتابع العميل عبر التطبيق رحلة سيارته حتى دخولها الجراج الذكي ومسحها بكاميرات 4K وتثبيتها في الباكية المحمية بالرافعة الهيدروليكية.
+              </p>
+            </div>
+            <div style="margin-top: 1rem; border-top: 1px solid var(--border-subtle); padding-top: 0.75rem;">
+              <span class="badge badge-gold">مراقبة كاميرات 24/7</span>
+            </div>
+          </div>
+
+          <!-- الخطوة 4 -->
+          <div class="flow-step-card">
+            <div>
+              <div class="step-number-badge">04</div>
+              <div class="step-icon">🚗</div>
+              <h3 style="font-size: 1.2rem; margin-bottom: 0.5rem;">الاستدعاء السلس والتقييم</h3>
+              <p style="font-size: 0.9rem; line-height: 1.6; color: var(--text-secondary);">
+                بنقرة واحدة قبل المغادرة بـ 5 دقائق، تُستحضر السيارة ويقودها الكابتن إلى باب الخروج، يستلم العميل مفتاحه ويدفع إلكترونياً ويقيّم الخدمة.
+              </p>
+            </div>
+            <div style="margin-top: 1rem; border-top: 1px solid var(--border-subtle); padding-top: 0.75rem;">
+              <span class="badge badge-primary">دفع لا تلامسي</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. نموذج الفحص الذكي والحماية القانونية -->
+      <section style="margin-bottom: 5rem;">
+        <div style="display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 2.5rem; align-items: start;">
+          
+          <div class="glass-card">
+            <span class="section-tag">الحماية القانونية والأمان الموثق</span>
+            <h2 style="font-size: 1.6rem; margin-bottom: 1rem; color: var(--text-primary);">
+              منظومة الفحص الذكي (Smart Inspection SOP)
+            </h2>
+            <p style="font-size: 0.95rem; line-height: 1.7; color: var(--text-secondary); margin-bottom: 1.5rem;">
+              لتفادي بطء التصوير اليدوي بالموبايل الذي يعطل الشوارع الحيوية بالإسكندرية، تعتمد باكية منظومة هجينة تجمع بين <strong>كاميرات بوابات 4K فائقة الدقة</strong> و<strong>قائمة تدقيق رقمية فورية (Checklist)</strong> يوقعها العميل خلال 30 ثانية فقط:
+            </p>
+
+            <div class="checklist-grid">
+              <div class="checklist-item">
+                <span class="checklist-icon">📷</span>
+                <div>
+                  <strong style="color: var(--text-primary); font-size: 0.95rem;">مسح 360° بكاميرات 4K:</strong>
+                  <p style="font-size: 0.85rem; margin-top: 0.2rem;">كاميرات مدخل الجراج تسجل فيديو فائق الجودة لكامل محيط السيارة فور عبور البوابة لحفظ حالتها بدقة لا تقبل الشك.</p>
+                </div>
+              </div>
+
+              <div class="checklist-item">
+                <span class="checklist-icon">✍️</span>
+                <div>
+                  <strong style="color: var(--text-primary); font-size: 0.95rem;">توقيع الـ Checklist الرقمي:</strong>
+                  <p style="font-size: 0.85rem; margin-top: 0.2rem;">يحدد الكابتن سريعاً على مجسم السيارة بالشاشة أماكن الخدوش الظاهرة ويوقع العميل بإصبعه خلال 30 ثانية.</p>
+                </div>
+              </div>
+
+              <div class="checklist-item">
+                <span class="checklist-icon">⚡</span>
+                <div>
+                  <strong style="color: var(--text-primary); font-size: 0.95rem;">سكوتر كهربائي داخل الحقيبة:</strong>
+                  <p style="font-size: 0.85rem; margin-top: 0.2rem;">سكوترات باكية مصممة بحافظة مبطنة ناعمة توضع في شنطة السيارة برفق تام دون ملامسة أي أمتعة خاصة.</p>
+                </div>
+              </div>
+
+              <div class="checklist-item">
+                <span class="checklist-icon">🔒</span>
+                <div>
+                  <strong style="color: var(--text-primary); font-size: 0.95rem;">خزينة المفاتيح المشفرة RFID:</strong>
+                  <p style="font-size: 0.85rem; margin-top: 0.2rem;">توضع المفاتيح في خزانة إلكترونية مشفرة لا تفتح إلا عند اقتران طلب العميل برمز QR الخاص به.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- الشروط والأحكام القانونية المختصرة -->
+          <div class="glass-card" style="border-color: rgba(245, 158, 11, 0.3);">
+            <div style="display: flex; align-items: center; gap: 0.6rem; margin-bottom: 1rem;">
+              <span style="font-size: 1.8rem;">⚖️</span>
+              <div>
+                <h3 style="font-size: 1.25rem; color: var(--text-primary);">الشروط والأحكام القانونية المعتمدة</h3>
+                <span style="font-size: 0.78rem; color: var(--brand-gold);">وفق قانون حماية المستهلك المصري 181 لسنة 2018</span>
+              </div>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 0.85rem; font-size: 0.88rem; line-height: 1.6; color: var(--text-secondary);">
+              <div style="background: rgba(255,255,255,0.02); padding: 0.75rem; border-radius: var(--radius-sm); border-right: 3px solid var(--brand-primary);">
+                <strong style="color: var(--text-primary);">1. التغطية التأمينية الشاملة:</strong>
+                جميع المركبات مؤمن عليها بوثيقة تأمين صادرة من كبرى شركات التأمين المصرية تغطي حوادث السير، السرقة، والحرائق بنسبة 100% أثناء وجودها في عهدة الكابتن أو الجراج.
+              </div>
+
+              <div style="background: rgba(255,255,255,0.02); padding: 0.75rem; border-radius: var(--radius-sm); border-right: 3px solid var(--brand-secondary);">
+                <strong style="color: var(--text-primary);">2. حظر المتعلقات الثمينة غير المصرح بها:</strong>
+                يُقر العميل بخلو السيارة من المبالغ النقدية الكبيرة، المجوهرات، أو الأجهزة غير المصرح بها، وتقتصر مسؤولية الشركة على محتويات السيارة الأصلية.
+              </div>
+
+              <div style="background: rgba(255,255,255,0.02); padding: 0.75rem; border-radius: var(--radius-sm); border-right: 3px solid var(--brand-gold);">
+                <strong style="color: var(--text-primary);">3. تسليم المفتاح لحامل التذكرة الرقمية:</strong>
+                لا يتم تسليم المركبة إلا لصاحب الحساب المسجل بالتطبيق ومطابقة الباركود الديناميكي مع رقم هاتف العميل المسجل.
+              </div>
+
+              <div style="background: rgba(255,255,255,0.02); padding: 0.75rem; border-radius: var(--radius-sm); border-right: 3px solid var(--brand-danger);">
+                <strong style="color: var(--text-primary);">4. فحص الأضرار خلال 15 دقيقة:</strong>
+                يلتزم العميل بمراجعة سيارته عند الاستلام، ويحق له فتح بلاغ فوري بالتطبيق لمراجعة كاميرات الـ 4K في حال وجود أي ملاحظة.
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- 3. سكريبت تدريب الكباتن + حاسبة التقييم الأسبوعي التفاعلية -->
+      <section style="margin-bottom: 4rem;">
+        <div class="driver-calc-box">
+          <div class="section-header" style="margin-bottom: 2rem;">
+            <span class="section-tag">حوكمة الجودة والأداء الميداني</span>
+            <h2 class="section-title">حاسبة التقييم الأسبوعي لكباتن «باكية فالييه»</h2>
+            <p class="section-subtitle">
+              نظام تقييم رقمي مركب يوزع الأداء على 5 محاور مهنية لتحفيز الكباتن وضمان أعلى مستويات اللباقة والالتزام.
+            </p>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 2.5rem; align-items: center;">
+            
+            <!-- لوحة مدخلات التقييم بالأوزان المحددة -->
+            <div>
+              
+              <!-- 1. تقييم التطبيق من العملاء (30%) -->
+              <div class="weight-slider-group">
+                <div class="weight-slider-header">
+                  <span style="font-weight: 600; font-size: 0.95rem;">1. تقييم العملاء على التطبيق (Customer Ratings)</span>
+                  <span class="weight-tag">الوزن: 30%</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem;">
+                  <span style="font-size: 0.8rem; color: var(--text-muted);">متوسط النجوم (من 1 إلى 5):</span>
+                  <span class="num-en" id="val-driver-rating" style="font-weight: 700; color: var(--brand-primary);">4.8 / 5.0</span>
+                </div>
+                <input type="range" id="input-driver-rating" class="calc-slider" min="1" max="5" step="0.1" value="4.8" oninput="calculateDriverScore()">
+              </div>
+
+              <!-- 2. الالتزام بالموعد وسرعة الوصول (20%) -->
+              <div class="weight-slider-group">
+                <div class="weight-slider-header">
+                  <span style="font-weight: 600; font-size: 0.95rem;">2. الالتزام بميعاد الاستلام والتسليم (Punctuality)</span>
+                  <span class="weight-tag">الوزن: 20%</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem;">
+                  <span style="font-size: 0.8rem; color: var(--text-muted);">نسبة الطلبات في الوقت المحدد (&lt; 4 دقائق):</span>
+                  <span class="num-en" id="val-driver-time" style="font-weight: 700; color: var(--brand-primary);">95%</span>
+                </div>
+                <input type="range" id="input-driver-time" class="calc-slider" min="50" max="100" step="1" value="95" oninput="calculateDriverScore()">
+              </div>
+
+              <!-- 3. دقة الفحص الرقمي (20%) -->
+              <div class="weight-slider-group">
+                <div class="weight-slider-header">
+                  <span style="font-weight: 600; font-size: 0.95rem;">3. دقة الفحص وتوثيق الخدوش (Inspection Accuracy)</span>
+                  <span class="weight-tag">الوزن: 20%</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem;">
+                  <span style="font-size: 0.8rem; color: var(--text-muted);">نسبة اكتمال الـ Checklist والتوقيع:</span>
+                  <span class="num-en" id="val-driver-inspect" style="font-weight: 700; color: var(--brand-primary);">98%</span>
+                </div>
+                <input type="range" id="input-driver-inspect" class="calc-slider" min="50" max="100" step="1" value="98" oninput="calculateDriverScore()">
+              </div>
+
+              <!-- 4. المظهر والزي واللباقة (15%) -->
+              <div class="weight-slider-group">
+                <div class="weight-slider-header">
+                  <span style="font-weight: 600; font-size: 0.95rem;">4. المظهر والزي الرسمي واللباقة (Appearance & Etiquette)</span>
+                  <span class="weight-tag">الوزن: 15%</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem;">
+                  <span style="font-size: 0.8rem; color: var(--text-muted);">تقييم التفتيش الميداني للمظهر:</span>
+                  <span class="num-en" id="val-driver-uniform" style="font-weight: 700; color: var(--brand-primary);">90%</span>
+                </div>
+                <input type="range" id="input-driver-uniform" class="calc-slider" min="50" max="100" step="5" value="90" oninput="calculateDriverScore()">
+              </div>
+
+              <!-- 5. سرعة الاستجابة لطلبات الإدارة (15%) -->
+              <div class="weight-slider-group">
+                <div class="weight-slider-header">
+                  <span style="font-weight: 600; font-size: 0.95rem;">5. سرعة الاستجابة وتدوير السكوتر (Dispatch Response)</span>
+                  <span class="weight-tag">الوزن: 15%</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem;">
+                  <span style="font-size: 0.8rem; color: var(--text-muted);">جاهزية السكوتر وقبول الأوردرات:</span>
+                  <span class="num-en" id="val-driver-dispatch" style="font-weight: 700; color: var(--brand-primary);">92%</span>
+                </div>
+                <input type="range" id="input-driver-dispatch" class="calc-slider" min="50" max="100" step="2" value="92" oninput="calculateDriverScore()">
+              </div>
+
+            </div>
+
+            <!-- لوحة النتيجة التلقائية التفاعلية -->
+            <div style="display: flex; flex-direction: column; gap: 1.25rem;">
+              
+              <div class="driver-score-display score-green" id="driverScoreCard">
+                <span style="font-size: 0.9rem; font-weight: 600;">النتيجة التراكمية الأسبوعية</span>
+                <div class="driver-score-number" id="driverScoreNum">94.7</div>
+                <div id="driverStatusBadge" style="font-weight: 700; font-size: 1.1rem;">🌟 أداء متميز (مكافأة أسبوعية)</div>
+                <p id="driverStatusDesc" style="font-size: 0.82rem; margin-top: 0.5rem; opacity: 0.9;">
+                  يستحق الكابتن الحافز التميزي الكامل وأولوية التوزيع في المواقع السياحية ذات الإكراميات المرتفعة.
+                </p>
+              </div>
+
+              <!-- معايير الدرجات والمكافآت -->
+              <div style="background: rgba(255,255,255,0.03); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 1.25rem; font-size: 0.85rem;">
+                <div style="font-weight: 700; margin-bottom: 0.5rem; color: var(--text-primary);">معايير درجات الحوافز:</div>
+                <ul style="display: flex; flex-direction: column; gap: 0.4rem; color: var(--text-secondary); list-style: none;">
+                  <li>🟢 <strong style="color: #00E599;">≥ 85 نقطة:</strong> كابتن مثالي (بونص نقدي أسبوعي 500–1000 ج).</li>
+                  <li>🟡 <strong style="color: #F59E0B;">75 – 84 نقطة:</strong> أداء قياسي مقبول (لا جزاءات ولا حوافز إضافية).</li>
+                  <li>🔴 <strong style="color: #F43F5E;">&lt; 75 نقطة:</strong> إنذار وإعادة توجيه لدورة تدريبية إلزامية ليومين.</li>
+                </ul>
+              </div>
+
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- التذييل الموحد -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <div style="display: flex; align-items: center; gap: 0.6rem; margin-bottom: 1rem;">
+            <div class="pakya-3d-scene">
+              <div class="pakya-3d-logo compact">
+                <span class="logo-bracket-left">[</span>
+                <div class="logo-p-core pakya-p-svg-container"></div>
+                <span class="logo-bracket-right">]</span>
+              </div>
+            </div>
+            <strong style="font-size: 1.2rem; color: var(--text-primary);">باكية | <span class="num-en">Pakya</span></strong>
+          </div>
+          <p style="font-size: 0.9rem; line-height: 1.7; margin-bottom: 1.25rem; color: var(--text-secondary);">
+            منظومة المواقف الذكية لمحافظة الإسكندرية — خدمة باكية فالييه: سرعة الاستجابة، أسطول السكوترات الكهربائية، وأعلى درجات الأمان.
+          </p>
+        </div>
+        <div class="footer-col">
+          <h4>أقسام المنصة</h4>
+          <ul>
+            <li><a href="index.html">الرئيسية</a></li>
+            <li><a href="map.html">الخريطة التفاعلية</a></li>
+            <li><a href="technical.html">الدراسة الفنية</a></li>
+            <li><a href="valet.html">منظومة باكية فالييه</a></li>
+            <li><a href="financials.html">الجدوى المالية</a></li>
+            <li><a href="brand.html">الهوية البصرية</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>دليل الفالييه</h4>
+          <ul>
+            <li><a href="#flow-steps">مسار العميل (4 خطوات)</a></li>
+            <li><a href="#checklist">الفحص بكاميرات 4K</a></li>
+            <li><a href="#legal">الحماية وقانون حماية المستهلك</a></li>
+            <li><a href="#driver-calc">حاسبة تقييم الكباتن</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>التأمين والسلامة</h4>
+          <p style="font-size: 0.85rem; line-height: 1.6; color: var(--text-secondary); margin-bottom: 0.75rem;">
+            تغطية تأمينية كاملة ضد الحوادث والحرائق ومخاطر السير معتمدة من الهيئة العامة للرقابة المالية.
+          </p>
+          <span class="badge badge-primary">100% Comprehensive Insurance</span>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <div>جميع الحقوق محفوظة © 2026 لمشروع «باكية | Pakya» — محافظة الإسكندرية</div>
+        <div>الإصدار: <span class="num-en">v1.1.0</span></div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/main.js"></script>
+  <script>
+    // منطق حاسبة التقييم الأسبوعي لكباتن باكية فالييه
+    function calculateDriverScore() {
+      const appRatingRaw = parseFloat(document.getElementById('input-driver-rating').value) || 4.8;
+      const timeScore = parseFloat(document.getElementById('input-driver-time').value) || 95;
+      const inspectScore = parseFloat(document.getElementById('input-driver-inspect').value) || 98;
+      const uniformScore = parseFloat(document.getElementById('input-driver-uniform').value) || 90;
+      const dispatchScore = parseFloat(document.getElementById('input-driver-dispatch').value) || 92;
+
+      document.getElementById('val-driver-rating').textContent = `${appRatingRaw.toFixed(1)} / 5.0`;
+      document.getElementById('val-driver-time').textContent = `${timeScore}%`;
+      document.getElementById('val-driver-inspect').textContent = `${inspectScore}%`;
+      document.getElementById('val-driver-uniform').textContent = `${uniformScore}%`;
+      document.getElementById('val-driver-dispatch').textContent = `${dispatchScore}%`;
+
+      // تحويل تقييم النجوم إلى نسبة مئوية (5 نجوم = 100%)
+      const appRatingPct = (appRatingRaw / 5) * 100;
+
+      // حساب المعدل الموزون:
+      // تقييم التطبيق 30% + الالتزام 20% + الفحص 20% + المظهر 15% + الاستجابة 15%
+      const totalScore = (appRatingPct * 0.30) + 
+                         (timeScore * 0.20) + 
+                         (inspectScore * 0.20) + 
+                         (uniformScore * 0.15) + 
+                         (dispatchScore * 0.15);
+
+      const scoreCard = document.getElementById('driverScoreCard');
+      const scoreNum = document.getElementById('driverScoreNum');
+      const statusBadge = document.getElementById('driverStatusBadge');
+      const statusDesc = document.getElementById('driverStatusDesc');
+
+      scoreNum.textContent = totalScore.toFixed(1);
+
+      scoreCard.classList.remove('score-green', 'score-yellow', 'score-red');
+
+      if (totalScore >= 85) {
+        scoreCard.classList.add('score-green');
+        statusBadge.textContent = '🌟 أداء متميز (مكافأة أسبوعية)';
+        statusDesc.textContent = 'يستحق الكابتن الحافز التميزي الكامل وأولوية التوزيع في المواقع السياحية ذات الإكراميات المرتفعة.';
+      } else if (totalScore >= 75) {
+        scoreCard.classList.add('score-yellow');
+        statusBadge.textContent = '👍 أداء قياسي مقبول';
+        statusDesc.textContent = 'أداء جيد متوافق مع معايير الجودة الأساسية، مؤهل للحفاظ على نوبته الحالية بدون جزاءات.';
+      } else {
+        scoreCard.classList.add('score-red');
+        statusBadge.textContent = '⚠️ تحت الملاحظة (إعادة تدريب)';
+        statusDesc.textContent = 'أداء أقل من المعيار المستهدف، يستلزم حضور ورشة تدريبية لمدة 48 ساعة ومراجعة كاميرات الفحص.';
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      calculateDriverScore();
+    });
+  </script>
+</body>
+</html>

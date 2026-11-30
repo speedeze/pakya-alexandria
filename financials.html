@@ -4,9 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>دراسة الجدوى والهيكل المالي — باكية | Pakya</title>
-  <meta name="description" content="دراسة الجدوى الاقتصادية لمنظومة جراجات باكية بالإسكندرية: مقارنة رأس المال، تنويع مصادر الدخل، وحاسبة العوائد التقديرية التفاعلية.">
+  <meta name="description" content="دراسة الجدوى الاقتصادية لمنظومة جراجات باكية بالإسكندرية: مقارنة التمليك وحق الانتفاع، حاسبة العوائد التفاعلية، وطرح الـ SPV وبورصة النيل.">
   <link rel="stylesheet" href="css/style.css">
   <style>
+    /* صندوق الحاسبة المالية المتطورة */
     .calc-box {
       background: var(--bg-card);
       border: 1px solid var(--border-subtle);
@@ -15,95 +16,137 @@
       box-shadow: var(--shadow-card);
       backdrop-filter: blur(14px);
     }
-    .slider-group {
-      margin-bottom: 1.75rem;
-    }
-    .slider-header {
+    .preset-chips {
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 0.6rem;
-      font-weight: 500;
-      font-size: 0.95rem;
-    }
-    .slider-val {
-      font-family: var(--font-mono);
-      font-weight: 700;
-      color: var(--brand-primary);
-      background: rgba(var(--brand-primary-rgb), 0.1);
-      padding: 2px 10px;
-      border-radius: var(--radius-sm);
-      border: 1px solid rgba(var(--brand-primary-rgb), 0.25);
-    }
-    .calc-slider {
-      width: 100%;
-      height: 6px;
-      border-radius: 4px;
-      background: rgba(255, 255, 255, 0.15);
-      outline: none;
-      -webkit-appearance: none;
-      cursor: pointer;
-    }
-    .calc-slider::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      width: 20px;
-      height: 20px;
-      border-radius: 50%;
-      background: var(--brand-primary);
-      cursor: pointer;
-      box-shadow: 0 0 10px var(--brand-glow);
-      transition: transform 0.15s ease;
-    }
-    .calc-slider::-webkit-slider-thumb:hover {
-      transform: scale(1.2);
-    }
-    .revenue-stat-card {
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-md);
-      padding: 1.25rem;
-      text-align: center;
-      transition: border-color var(--transition-fast);
-    }
-    .revenue-stat-card:hover {
-      border-color: var(--border-focus);
-    }
-    .revenue-amount {
-      font-family: var(--font-mono);
-      font-size: 1.8rem;
-      font-weight: 700;
-      margin: 0.4rem 0;
-      color: var(--brand-primary);
-    }
-    .scope-selector {
-      display: flex;
+      flex-wrap: wrap;
       gap: 0.5rem;
-      margin-bottom: 2rem;
-      background: var(--bg-surface);
-      padding: 4px;
+      margin-bottom: 1.5rem;
+    }
+    .preset-chip {
+      padding: 0.45rem 1.1rem;
       border-radius: var(--radius-full);
       border: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--transition-fast);
     }
-    .scope-btn {
+    .preset-chip:hover, .preset-chip.active {
+      background: rgba(var(--brand-primary-rgb), 0.15);
+      border-color: var(--brand-primary);
+      color: var(--brand-primary);
+    }
+    .mode-switch-container {
+      display: flex;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-full);
+      padding: 4px;
+      margin-bottom: 2rem;
+    }
+    .mode-btn {
       flex: 1;
-      padding: 0.6rem 1rem;
+      padding: 0.75rem 1rem;
       border-radius: var(--radius-full);
       border: none;
       background: transparent;
       color: var(--text-secondary);
       font-weight: 600;
-      font-size: 0.9rem;
+      font-size: 0.95rem;
       cursor: pointer;
       transition: all var(--transition-fast);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
     }
-    .scope-btn.active {
+    .mode-btn.active {
       background: var(--brand-primary);
       color: #090D16;
-      box-shadow: 0 2px 10px var(--brand-glow);
+      box-shadow: 0 4px 15px var(--brand-glow);
     }
-    [data-theme="light"] .scope-btn.active {
+    [data-theme="light"] .mode-btn.active {
       background: var(--text-primary);
       color: #FFFFFF;
+    }
+    .input-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 2rem;
+    }
+    .calc-input-card {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .calc-input-label {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-bottom: 0.4rem;
+      display: block;
+    }
+    .calc-input-field {
+      width: 100%;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 0.5rem 0.75rem;
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 1.05rem;
+      font-weight: 700;
+      outline: none;
+      transition: border-color var(--transition-fast);
+    }
+    .calc-input-field:focus {
+      border-color: var(--brand-primary);
+    }
+    .kpi-dashboard-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      margin-top: 1.5rem;
+    }
+    .kpi-stat-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 1.25rem;
+      text-align: center;
+      transition: all var(--transition-fast);
+      position: relative;
+      overflow: hidden;
+    }
+    .kpi-stat-card:hover {
+      border-color: var(--brand-primary);
+      transform: translateY(-3px);
+    }
+    .kpi-stat-card.featured {
+      background: rgba(var(--brand-primary-rgb), 0.08);
+      border-color: var(--brand-primary);
+    }
+    .kpi-label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 0.3rem;
+    }
+    .kpi-value {
+      font-family: var(--font-mono);
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+    .kpi-sub {
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      margin-top: 0.2rem;
     }
   </style>
 </head>
@@ -140,6 +183,7 @@
             <li class="nav-item"><a href="index.html" class="nav-link">الرئيسية</a></li>
             <li class="nav-item"><a href="map.html" class="nav-link">الخريطة التفاعلية</a></li>
             <li class="nav-item"><a href="technical.html" class="nav-link">الدراسة الفنية</a></li>
+            <li class="nav-item"><a href="valet.html" class="nav-link">باكية فالييه</a></li>
             <li class="nav-item"><a href="financials.html" class="nav-link active">الجدوى المالية</a></li>
             <li class="nav-item"><a href="brand.html" class="nav-link">الهوية البصرية</a></li>
           </ul>
@@ -179,6 +223,7 @@
       <li><a href="index.html" class="drawer-nav-link"><span>الرئيسية</span> <span>🏠</span></a></li>
       <li><a href="map.html" class="drawer-nav-link"><span>الخريطة التفاعلية</span> <span>🗺️</span></a></li>
       <li><a href="technical.html" class="drawer-nav-link"><span>الدراسة الفنية</span> <span>⚙️</span></a></li>
+      <li><a href="valet.html" class="drawer-nav-link"><span>باكية فالييه</span> <span>🛵</span></a></li>
       <li><a href="financials.html" class="drawer-nav-link active"><span>الجدوى المالية</span> <span>📈</span></a></li>
       <li><a href="brand.html" class="drawer-nav-link"><span>الهوية البصرية</span> <span>🎨</span></a></li>
     </ul>
@@ -190,53 +235,55 @@
       
       <!-- عنوان الصفحة -->
       <div class="section-header" style="margin-bottom: 3rem;">
-        <span class="section-tag">الاقتصاد الحضري والاستثمار المستدام</span>
+        <span class="section-tag">الهندسة المالية والاستثمار الحضري — تحديث v1.1.0</span>
         <h1 class="section-title">دراسة الجدوى والهيكل المالي لمشروع «باكية»</h1>
         <p class="section-subtitle">
-          نموذج شراكة بحق الانتفاع (Usufruct / BOT) لمدة 10–15 عاماً يحقق عوائد استثمارية مجزية للمستثمرين ودخلاً ثابتاً وتدفقاً مرورياً حراً لمحافظة الإسكندرية.
+          مقارنة التمليك مقابل حق الانتفاع (BOT)، حاسبة العوائد الديناميكية، تنويع الإيرادات، وآليات التأسيس كـ SPV والقيد في بورصة النيل NILEX.
         </p>
       </div>
 
-      <!-- مقارنة هيكل رأس المال (Capital Structure Chart.js) -->
+      <!-- 1. مقارنة التمليك مقابل حق الانتفاع (BOT / Usufruct) -->
       <section style="margin-bottom: 4.5rem;">
-        <div style="display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 3rem; align-items: center;">
+        <div style="display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 3rem; align-items: center;">
           
           <div>
-            <span class="section-tag">كفاءة توظيف السيولة</span>
+            <span class="section-tag">تحليل رأس المال الاستثماري</span>
             <h2 style="font-size: 1.85rem; margin-bottom: 1rem; color: var(--text-primary);">
-              مقارنة هيكل رأس المال: حق الانتفاع مقابل الشراء المباشر
+              مقارنة التمليك مقابل حق الانتفاع: لماذا يُوصى بالـ BOT؟
             </h2>
-            <p style="font-size: 1rem; line-height: 1.8; color: var(--text-secondary); margin-bottom: 1.5rem;">
-              في المشروعات التقليدية، يلتهم شراء الأراضي التجارية في أحياء مثل سموحة ومحطة الرمل ما يصل إلى 90% من إجمالي رأس المال المخصص، مما يضعف السيولة التشغيلية ويزيد فترة استرداد الاستثمار (Payback Period).
+            <p style="font-size: 0.98rem; line-height: 1.8; color: var(--text-secondary); margin-bottom: 1.5rem;">
+              يصل سعر المتر التجاري للأراضي في أحياء سموحة، سبورتنج، وكفر عبده ومحطة الرمل إلى <strong>45,000 – 90,000 ج/م²</strong>. شراء الأرض يعني تجميد <strong>50% – 65%</strong> من رأس المال المتاح في أصل عقاري غير مدر للتدفقات المباشرة، مما يرفع فترة الاسترداد إلى 7 – 12 سنة.
             </p>
 
             <div style="display: flex; flex-direction: column; gap: 1rem;">
-              <div style="background: rgba(var(--brand-primary-rgb), 0.1); border-right: 4px solid var(--brand-primary); padding: 1.25rem; border-radius: var(--radius-md);">
+              <!-- سيناريو حق الانتفاع -->
+              <div style="background: rgba(var(--brand-primary-rgb), 0.08); border-right: 4px solid var(--brand-primary); padding: 1.25rem; border-radius: var(--radius-md);">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
-                  <strong style="color: var(--brand-primary); font-size: 1.05rem;">السيناريو الموصى به: عقد حق انتفاع (75% / 25%)</strong>
-                  <span class="badge badge-primary">المعتمد</span>
+                  <strong style="color: var(--brand-primary); font-size: 1.1rem;">السيناريو الموصى به: عقد حق انتفاع (10–15 سنة)</strong>
+                  <span class="badge badge-primary">ROI 25% – 35%</span>
                 </div>
                 <p style="font-size: 0.9rem; line-height: 1.6; color: var(--text-secondary);">
-                  توفر محافظة الإسكندرية الأراضي الـ 11 بحق انتفاع 10–15 سنة، مما يوجه 75% من رأس المال مباشرة للإنشاءات الذكية والروافع الهيدروليكية، و25% كرأس مال عامل وسيولة مرنة للتشغيل والتسويق والتطوير التكنولوجي.
+                  توفر محافظة الإسكندرية الأرض بنظام حق الانتفاع (10–15 سنة للمباني المعدنية القابلة للفك، أو 15–25 سنة للخرسانية). يتم توجيه كامل رأس المال للإنشاءات الذكية والروافع الهيدروليكية، مما يقلص فترة استرداد الاستثمار (Payback) إلى <strong>2.5 – 4.5 سنوات فقط</strong>!
                 </p>
               </div>
 
+              <!-- سيناريو تمليك الأرض -->
               <div style="background: rgba(255, 255, 255, 0.03); border-right: 4px solid #F43F5E; padding: 1.25rem; border-radius: var(--radius-md);">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
-                  <strong style="color: #F43F5E; font-size: 1.05rem;">السيناريو التقليدي: شراء الأراضي (90% / 10%)</strong>
-                  <span class="badge" style="background: rgba(244, 63, 94, 0.2); color: #F43F5E;">غير مجدٍ</span>
+                  <strong style="color: #F43F5E; font-size: 1.05rem;">السيناريو التقليدي: شراء وتمليك الأرض</strong>
+                  <span class="badge" style="background: rgba(244, 63, 94, 0.2); color: #F43F5E;">استرداد بطيء 7–12 سنة</span>
                 </div>
                 <p style="font-size: 0.9rem; line-height: 1.6; color: var(--text-secondary);">
-                  تجميد 90% من السيولة في قيمة الأرض فقط، مع بطء شديد في التوسع وعائد على الاستثمار يتطلب أكثر من 18 عاماً للتعافي.
+                  تجميد رأس مال ضخم لشراء الأرض، عبء ديون مصرفية وفوائد بنكية مرهقة، وعائد سنوي على الاستثمار لا يتجاوز 8% – 12% سنوياً.
                 </p>
               </div>
             </div>
           </div>
 
           <!-- حاوية الرسم البياني الدائري Doughnut Chart -->
-          <div class="glass-card" style="height: 390px; padding: 1.75rem; display: flex; flex-direction: column; align-items: center; justify-content: center;">
-            <h3 style="font-size: 1.15rem; margin-bottom: 1rem; text-align: center;">مقارنة توزيع رأس المال الأولي (Capex Allocation)</h3>
-            <div style="width: 100%; height: 300px; position: relative;">
+          <div class="glass-card" style="height: 400px; padding: 1.75rem; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+            <h3 style="font-size: 1.15rem; margin-bottom: 1rem; text-align: center;">مقارنة توزيع رأس المال (CapEx Allocation)</h3>
+            <div style="width: 100%; height: 310px; position: relative;">
               <canvas id="capitalStructureChart"></canvas>
             </div>
           </div>
@@ -244,8 +291,192 @@
         </div>
       </section>
 
-      <!-- تنويع مصادر الدخل (Diverse Revenue Streams) -->
+      <!-- 2. الحاسبة المالية التفاعلية المطورة (Dynamic Financial Model) -->
+      <section id="calculator" style="margin-bottom: 5rem;">
+        <div class="calc-box">
+          <div class="section-header" style="margin-bottom: 2rem;">
+            <span class="section-tag">النموذج المالي التفاعلي المتقدم</span>
+            <h2 class="section-title">حاسبة دراسة الجدوى وتكلفة الاستثمار وعوائد التشغيل</h2>
+            <p class="section-subtitle">
+              اختر مساحة الأرض أو حدد معاييرك الإنشائية والتشغيلية لاحتساب السعة الاستيعابية، رأس المال المطلوب، وصافي العائد السنوي (NOI).
+            </p>
+          </div>
+
+          <!-- أزرار الاختيار السريع لمساحة الأرض -->
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.75rem;">
+            <span style="font-size: 0.88rem; color: var(--text-muted); font-weight: 600;">نماذج مساحات سريعة:</span>
+            <div class="preset-chips">
+              <button class="preset-chip" onclick="applyPreset(500)">500 م² (نموذج حضري مدمج)</button>
+              <button class="preset-chip" onclick="applyPreset(700)">700 م² (متوسط)</button>
+              <button class="preset-chip" onclick="applyPreset(1000)">1,000 م² (محوري)</button>
+              <button class="preset-chip active" onclick="applyPreset(1500)">1,500 م² (النموذج القياسي)</button>
+            </div>
+          </div>
+
+          <!-- محدد نظام الأرض (حق انتفاع أم تمليك) -->
+          <div class="mode-switch-container">
+            <button class="mode-btn active" id="btn-mode-usufruct" onclick="setMode('usufruct')">
+              <span>🏛️</span>
+              <span>نظام حق الانتفاع (BOT / Usufruct) — موصى به</span>
+            </button>
+            <button class="mode-btn" id="btn-mode-ownership" onclick="setMode('ownership')">
+              <span>🏢</span>
+              <span>نظام شراء وتمليك الأرض (Land Ownership)</span>
+            </button>
+          </div>
+
+          <!-- شبكة حقول الإدخال القابلة للتعديل -->
+          <div class="input-grid">
+            
+            <div class="calc-input-card">
+              <label class="calc-input-label" for="dyn-land-area">مساحة الأرض (م²)</label>
+              <input type="number" id="dyn-land-area" class="calc-input-field" value="1500" min="200" max="10000" step="50" oninput="runFinancialModel()">
+            </div>
+
+            <div class="calc-input-card">
+              <label class="calc-input-label" for="dyn-floors">عدد الأدوار (متكرر + بدروم)</label>
+              <input type="number" id="dyn-floors" class="calc-input-field" value="4" min="2" max="10" step="1" oninput="runFinancialModel()">
+            </div>
+
+            <div class="calc-input-card">
+              <label class="calc-input-label" for="dyn-cost-sqm">سعر المتر الإنشائي بالروافع (ج/م²)</label>
+              <input type="number" id="dyn-cost-sqm" class="calc-input-field" value="10500" min="5000" max="25000" step="500" oninput="runFinancialModel()">
+            </div>
+
+            <div class="calc-input-card">
+              <label class="calc-input-label" for="dyn-car-sqm">مساحة السيارة بالمناورات (م²)</label>
+              <input type="number" id="dyn-car-sqm" class="calc-input-field" value="28" min="20" max="40" step="1" oninput="runFinancialModel()">
+            </div>
+
+            <div class="calc-input-card">
+              <label class="calc-input-label" for="dyn-monthly-sub">الاشتراك الشهري المتوسط للباكية (ج.م)</label>
+              <input type="number" id="dyn-monthly-sub" class="calc-input-field" value="1500" min="500" max="5000" step="100" oninput="runFinancialModel()">
+            </div>
+
+            <div class="calc-input-card">
+              <label class="calc-input-label" for="dyn-occupancy">نسبة الإشغال المتوقعة (%)</label>
+              <input type="number" id="dyn-occupancy" class="calc-input-field" value="70" min="30" max="100" step="5" oninput="runFinancialModel()">
+            </div>
+
+            <div class="calc-input-card">
+              <label class="calc-input-label" for="dyn-opex">المصاريف التشغيلية السنوية (ج.م)</label>
+              <input type="number" id="dyn-opex" class="calc-input-field" value="3500000" min="500000" max="20000000" step="250000" oninput="runFinancialModel()">
+            </div>
+
+            <div class="calc-input-card" id="card-land-price" style="display: none; border-color: rgba(244, 63, 94, 0.4);">
+              <label class="calc-input-label" for="dyn-land-price" style="color: #F43F5E;">سعر شراء متر الأرض (ج/م²)</label>
+              <input type="number" id="dyn-land-price" class="calc-input-field" value="65000" min="20000" max="150000" step="5000" oninput="runFinancialModel()">
+            </div>
+
+          </div>
+
+          <!-- لوحة المؤشرات المالية التنفيذية الناتجة -->
+          <div style="border-top: 1px solid var(--border-subtle); padding-top: 2rem;">
+            <h3 style="font-size: 1.25rem; margin-bottom: 0.75rem; color: var(--text-primary); text-align: center;">المؤشرات المالية الناتجة (Executive Outputs)</h3>
+            
+            <div class="kpi-dashboard-grid">
+              
+              <div class="kpi-stat-card">
+                <div class="kpi-label">المساحة المبنية الإجمالية</div>
+                <div class="kpi-value" id="res-built-area">6,000 <span style="font-size: 0.9rem;">م²</span></div>
+                <div class="kpi-sub" id="sub-built-area">4 أدوار × 1,500 م²</div>
+              </div>
+
+              <div class="kpi-stat-card">
+                <div class="kpi-label">الطاقة الاستيعابية</div>
+                <div class="kpi-value" style="color: var(--brand-primary);" id="res-capacity">450 <span style="font-size: 0.9rem;">سيارة</span></div>
+                <div class="kpi-sub">بروافع هيدروليكية مكدسة</div>
+              </div>
+
+              <div class="kpi-stat-card">
+                <div class="kpi-label">التكلفة الاستثمارية (CapEx)</div>
+                <div class="kpi-value" style="color: var(--brand-secondary);" id="res-capex">63.00 <span style="font-size: 0.85rem;">مليون ج</span></div>
+                <div class="kpi-sub" id="sub-capex-note">إنشاءات + روافع ومعدات</div>
+              </div>
+
+              <div class="kpi-stat-card">
+                <div class="kpi-label">الإيراد السنوي الإجمالي</div>
+                <div class="kpi-value" style="color: var(--brand-gold);" id="res-gross-rev">22.68 <span style="font-size: 0.85rem;">مليون ج</span></div>
+                <div class="kpi-sub">اشتراكات + فالييه + روف</div>
+              </div>
+
+              <div class="kpi-stat-card featured">
+                <div class="kpi-label">صافي الربح التشغيلي (NOI)</div>
+                <div class="kpi-value" style="color: var(--brand-primary);" id="res-noi-val">19.18 <span style="font-size: 0.85rem;">مليون ج</span></div>
+                <div class="kpi-sub">سنوياً بعد خصم الـ OpEx</div>
+              </div>
+
+              <div class="kpi-stat-card featured">
+                <div class="kpi-label">فترة استرداد رأس المال</div>
+                <div class="kpi-value" style="color: var(--brand-primary);" id="res-payback">3.28 <span style="font-size: 0.85rem;">سنوات</span></div>
+                <div class="kpi-sub">Payback Period قياسي</div>
+              </div>
+
+              <div class="kpi-stat-card featured">
+                <div class="kpi-label">معدل العائد السنوي (ROI)</div>
+                <div class="kpi-value" style="color: var(--brand-primary);" id="res-roi">30.4 <span style="font-size: 0.85rem;">%</span></div>
+                <div class="kpi-sub">عائد استثماري ممتاز</div>
+              </div>
+
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- 3. خيارات التمويل والطرح (SPV & NILEX Listing) -->
       <section style="margin-bottom: 5rem;">
+        <div class="section-header">
+          <span class="section-tag">الهيكلة القانونية والتمويل</span>
+          <h2 class="section-title">خيارات التمويل والطرح المؤسسي (SPV & NILEX)</h2>
+          <p class="section-subtitle">
+            نماذج مالية مبتكرة لتعبئة السيولة وتجنب أعباء الفوائد البنكية المرتفعة، مع إتاحة التخارج الآمن للمستثمرين.
+          </p>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+          
+          <div class="glass-card">
+            <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1.25rem;">
+              <span style="font-size: 1.8rem;">🏛️</span>
+              <div>
+                <h3 style="font-size: 1.3rem; color: var(--text-primary);">تأسيس شركة ذات غرض خاص (SPV)</h3>
+                <span style="font-size: 0.8rem; color: var(--brand-primary);">Special Purpose Vehicle — ش.م.م</span>
+              </div>
+            </div>
+            <p style="font-size: 0.92rem; line-height: 1.7; color: var(--text-secondary); margin-bottom: 1rem;">
+              يتم تأسيس شركة مساهمة مصرية مخصصة لكل حزمة من الجراجات (مثال: شركة باكية لقطاع شرق، وشركة لقطاع وسط)، مما يعزل المخاطر المالية لكل قطاع ويسمح بدخول مستثمرين استراتيجيين ومؤسسات وصناديق عقارية بحصص محددة.
+            </p>
+            <ul style="display: flex; flex-direction: column; gap: 0.6rem; font-size: 0.88rem; color: var(--text-secondary); list-style: none;">
+              <li>✓ <strong>الحصة العينية:</strong> تدخل المحافظة بالأرض كحصة عينية بنظام حق الانتفاع دون أي عبء مالي مباشر.</li>
+              <li>✓ <strong>السيولة التشغيلية:</strong> يضخ المستثمرون رأس المال المخصص للروافع والإنشاءات بنسبة 100%.</li>
+              <li>✓ <strong>عزل الالتزامات:</strong> عدم تحميل الشركة الأم أي ديون مصرفية خاصة بالمشروع.</li>
+            </ul>
+          </div>
+
+          <div class="glass-card" style="border-color: rgba(245, 158, 11, 0.3);">
+            <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1.25rem;">
+              <span style="font-size: 1.8rem;">📈</span>
+              <div>
+                <h3 style="font-size: 1.3rem; color: var(--text-primary);">القيد في بورصة النيل (NILEX)</h3>
+                <span style="font-size: 0.8rem; color: var(--brand-gold);">سوق المشروعات الصغيرة والمتوسطة والواعدة</span>
+              </div>
+            </div>
+            <p style="font-size: 0.92rem; line-height: 1.7; color: var(--text-secondary); margin-bottom: 1rem;">
+              تتيح قواعد الهيئة العامة للرقابة المالية والبورصة المصرية قيد الشركات ذات رأس المال المصدر بدءاً من <strong>10 ملايين جنيه</strong> في سوق الشركات الواعدة (NILEX)، مما يوفر:
+            </p>
+            <ul style="display: flex; flex-direction: column; gap: 0.6rem; font-size: 0.88rem; color: var(--text-secondary); list-style: none;">
+              <li>✓ <strong>تسهيل التخارج (Exit Strategy):</strong> تداول أسهم الشركة للمستثمرين في السوق المفتوح.</li>
+              <li>✓ <strong>زيادة رؤوس الأموال:</strong> تمويل التوسعات وإضافة مواقع جديدة عبر الاكتتاب الخاص والعام.</li>
+              <li>✓ <strong>الشفافية والحوكمة:</strong> تقارير إفصاح دورية تعزز ثقة البنوك والمحافظة والشركاء الأجانب.</li>
+            </ul>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- 4. تنويع مصادر الدخل (Diverse Revenue Streams) -->
+      <section style="margin-bottom: 4rem;">
         <div class="section-header">
           <span class="section-tag">استدامة التدفقات النقدية</span>
           <h2 class="section-title">6 روافد إيرادية متكاملة لتعظيم الدخل</h2>
@@ -349,107 +580,6 @@
         </div>
       </section>
 
-      <!-- حاسبة الإيرادات التقديرية التفاعلية (Interactive Revenue Estimator) -->
-      <section id="calculator" style="margin-bottom: 3rem;">
-        <div class="calc-box">
-          <div class="section-header" style="margin-bottom: 2rem;">
-            <span class="section-tag">نمذجة مالية حية</span>
-            <h2 class="section-title">حاسبة تقدير الإيرادات والعوائد التشغيلية</h2>
-            <p class="section-subtitle">
-              حرك المؤشرات لاختبار سيناريوهات الإشغال وأسعار الانتظار وتقدير صافي الأرباح التشغيلية المتوقعة.
-            </p>
-          </div>
-
-          <!-- محدد النطاق (جراج واحد أو الـ 11 جراجاً) -->
-          <div class="scope-selector">
-            <button class="scope-btn active" data-scope="1">جراج نموذجي واحد (سعة 450 سيارة)</button>
-            <button class="scope-btn" data-scope="11">كامل شبكة الإسكندرية (11 جراجاً — 4,950 سيارة)</button>
-          </div>
-
-          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: start;">
-            
-            <!-- لوحة المدخلات والمؤشرات -->
-            <div class="calculator-inputs">
-              
-              <!-- مؤشر نسبة الإشغال -->
-              <div class="slider-group">
-                <div class="slider-header">
-                  <span>معدل الإشغال اليومي المتوسط:</span>
-                  <span class="slider-val"><span id="val-occupancy">75</span>%</span>
-                </div>
-                <input type="range" id="input-occupancy" class="calc-slider" min="40" max="100" value="75" step="5">
-                <div style="display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--text-muted); margin-top: 4px;">
-                  <span>تحفظي (40%)</span>
-                  <span>متوسط واقعي (75%)</span>
-                  <span>ذروة قصوى (100%)</span>
-                </div>
-              </div>
-
-              <!-- مؤشر متوسط سعر الساعة -->
-              <div class="slider-group">
-                <div class="slider-header">
-                  <span>متوسط سعر ساعة الانتظار:</span>
-                  <span class="slider-val"><span id="val-price">20</span> ج.م / ساعة</span>
-                </div>
-                <input type="range" id="input-price" class="calc-slider" min="10" max="45" value="20" step="5">
-                <div style="display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--text-muted); margin-top: 4px;">
-                  <span>10 ج.م</span>
-                  <span>20 ج.م</span>
-                  <span>45 ج.م</span>
-                </div>
-              </div>
-
-              <!-- مؤشر نسبة طلب الفالييه -->
-              <div class="slider-group">
-                <div class="slider-header">
-                  <span>نسبة استخدام خدمة الفالييه من الرواد:</span>
-                  <span class="slider-val"><span id="val-valet-ratio">25</span>%</span>
-                </div>
-                <input type="range" id="input-valet-ratio" class="calc-slider" min="10" max="50" value="25" step="5">
-              </div>
-
-              <!-- مؤشر رسوم الفالييه -->
-              <div class="slider-group">
-                <div class="slider-header">
-                  <span>رسوم خدمة الفالييه لكل سيارة:</span>
-                  <span class="slider-val"><span id="val-valet-fee">35</span> ج.م</span>
-                </div>
-                <input type="range" id="input-valet-fee" class="calc-slider" min="20" max="60" value="35" step="5">
-              </div>
-
-            </div>
-
-            <!-- لوحة النتائج التقديرية الحية -->
-            <div style="display: flex; flex-direction: column; gap: 1rem;">
-              
-              <div class="revenue-stat-card" style="border-color: rgba(0, 229, 153, 0.4); background: rgba(0, 229, 153, 0.05);">
-                <div style="font-size: 0.85rem; color: var(--text-muted);">إجمالي الإيراد الشهري التقديري</div>
-                <div class="revenue-amount" id="res-monthly">1,822,500 <span style="font-size: 1rem; font-weight: 500;">ج.م</span></div>
-                <div style="font-size: 0.8rem; color: var(--text-secondary);">شامل الانتظار والفالييه والخدمات الإضافية والروف</div>
-              </div>
-
-              <div class="revenue-stat-card">
-                <div style="font-size: 0.85rem; color: var(--text-muted);">إجمالي الإيراد السنوي التقديري</div>
-                <div class="revenue-amount" style="color: var(--brand-secondary);" id="res-annual">21,870,000 <span style="font-size: 1rem; font-weight: 500;">ج.م</span></div>
-                <div style="font-size: 0.8rem; color: var(--text-secondary);">عائد إجمالي متوقع قبل خصم تكاليف التشغيل</div>
-              </div>
-
-              <div class="revenue-stat-card" style="border-color: rgba(245, 158, 11, 0.4); background: rgba(245, 158, 11, 0.05);">
-                <div style="font-size: 0.85rem; color: var(--text-muted);">صافي الربح التشغيلي السنوي التقديري (NOI)</div>
-                <div class="revenue-amount" style="color: var(--brand-gold);" id="res-noi">13,122,000 <span style="font-size: 1rem; font-weight: 500;">ج.م</span></div>
-                <div style="font-size: 0.8rem; color: var(--text-secondary);">بافتراض هامش تشغيل صافي يبلغ 60% بعد الصيانة والرواتب والكهرباء</div>
-              </div>
-
-              <div style="text-align: center; font-size: 0.75rem; color: var(--text-muted); margin-top: 0.5rem;">
-                * التقديرات استرشادية مبنية على معدل مكوث 2.5 ساعة لكل سيارة ومعدل دوران يومي 2.2 مرة للسعة المتاحة.
-              </div>
-
-            </div>
-
-          </div>
-        </div>
-      </section>
-
     </div>
   </main>
 
@@ -478,6 +608,7 @@
             <li><a href="index.html">الرئيسية</a></li>
             <li><a href="map.html">الخريطة التفاعلية</a></li>
             <li><a href="technical.html">الدراسة الفنية</a></li>
+            <li><a href="valet.html">منظومة باكية فالييه</a></li>
             <li><a href="financials.html">الجدوى المالية</a></li>
             <li><a href="brand.html">الهوية البصرية</a></li>
           </ul>
@@ -486,9 +617,9 @@
           <h4>النموذج المالي</h4>
           <ul>
             <li><a href="#capitalStructureChart">هيكل رأس المال (75/25)</a></li>
-            <li><a href="#calculator">حاسبة الإيرادات</a></li>
-            <li><a href="#calculator">عوائد الروف السياحي</a></li>
-            <li><a href="#calculator">إيرادات الفالييه</a></li>
+            <li><a href="#calculator">الحاسبة الديناميكية المتطورة</a></li>
+            <li><a href="#calculator">طرح الـ SPV وبورصة النيل</a></li>
+            <li><a href="#calculator">إيرادات الفالييه والروف</a></li>
           </ul>
         </div>
         <div class="footer-col">
@@ -501,7 +632,7 @@
       </div>
       <div class="footer-bottom">
         <div>جميع الحقوق محفوظة © 2026 لمشروع «باكية | Pakya» — محافظة الإسكندرية</div>
-        <div>الإصدار: <span class="num-en">v1.0.0</span></div>
+        <div>الإصدار: <span class="num-en">v1.1.0</span></div>
       </div>
     </div>
   </footer>
@@ -510,79 +641,114 @@
   <script src="js/charts.js"></script>
   <script src="js/main.js"></script>
   <script>
-    // منطق حاسبة الإيرادات التقديرية التفاعلية
-    document.addEventListener('DOMContentLoaded', () => {
-      let currentScope = 1; // 1 جراج أو 11 جراجاً
+    // منطق الحاسبة المالية الديناميكية المتطورة v1.1.0
+    let currentMode = 'usufruct'; // 'usufruct' or 'ownership'
 
-      const scopeBtns = document.querySelectorAll('.scope-btn');
-      const inputOccupancy = document.getElementById('input-occupancy');
-      const inputPrice = document.getElementById('input-price');
-      const inputValetRatio = document.getElementById('input-valet-ratio');
-      const inputValetFee = document.getElementById('input-valet-fee');
+    function setMode(mode) {
+      currentMode = mode;
+      const btnUsufruct = document.getElementById('btn-mode-usufruct');
+      const btnOwnership = document.getElementById('btn-mode-ownership');
+      const landPriceCard = document.getElementById('card-land-price');
 
-      const valOccupancy = document.getElementById('val-occupancy');
-      const valPrice = document.getElementById('val-price');
-      const valValetRatio = document.getElementById('val-valet-ratio');
-      const valValetFee = document.getElementById('val-valet-fee');
+      if (mode === 'usufruct') {
+        btnUsufruct.classList.add('active');
+        btnOwnership.classList.remove('active');
+        landPriceCard.style.display = 'none';
+      } else {
+        btnOwnership.classList.add('active');
+        btnUsufruct.classList.remove('active');
+        landPriceCard.style.display = 'flex';
+      }
+      runFinancialModel();
+    }
 
-      const resMonthly = document.getElementById('res-monthly');
-      const resAnnual = document.getElementById('res-annual');
-      const resNoi = document.getElementById('res-noi');
+    function applyPreset(sqm) {
+      document.querySelectorAll('.preset-chip').forEach(c => c.classList.remove('active'));
+      event.target.classList.add('active');
 
-      scopeBtns.forEach(btn => {
-        btn.addEventListener('click', () => {
-          scopeBtns.forEach(b => b.classList.remove('active'));
-          btn.classList.add('active');
-          currentScope = parseInt(btn.getAttribute('data-scope'), 10);
-          calculateRevenue();
-        });
-      });
+      document.getElementById('dyn-land-area').value = sqm;
+      if (sqm === 500) {
+        document.getElementById('dyn-floors').value = 4;
+        document.getElementById('dyn-opex').value = 1500000;
+      } else if (sqm === 700) {
+        document.getElementById('dyn-floors').value = 4;
+        document.getElementById('dyn-opex').value = 2000000;
+      } else if (sqm === 1000) {
+        document.getElementById('dyn-floors').value = 4;
+        document.getElementById('dyn-opex').value = 2600000;
+      } else if (sqm === 1500) {
+        document.getElementById('dyn-floors').value = 4;
+        document.getElementById('dyn-opex').value = 3500000;
+      }
+      runFinancialModel();
+    }
 
-      function calculateRevenue() {
-        const occRate = parseFloat(inputOccupancy.value) / 100;
-        const hourlyRate = parseFloat(inputPrice.value);
-        const valetRatio = parseFloat(inputValetRatio.value) / 100;
-        const valetFee = parseFloat(inputValetFee.value);
+    function runFinancialModel() {
+      const landArea = parseFloat(document.getElementById('dyn-land-area').value) || 1500;
+      const floors = parseFloat(document.getElementById('dyn-floors').value) || 4;
+      const costSqm = parseFloat(document.getElementById('dyn-cost-sqm').value) || 10500;
+      const carSqm = parseFloat(document.getElementById('dyn-car-sqm').value) || 28;
+      const monthlySub = parseFloat(document.getElementById('dyn-monthly-sub').value) || 1500;
+      const occupancy = (parseFloat(document.getElementById('dyn-occupancy').value) || 70) / 100;
+      const annualOpEx = parseFloat(document.getElementById('dyn-opex').value) || 3500000;
+      const landPrice = parseFloat(document.getElementById('dyn-land-price').value) || 65000;
 
-        valOccupancy.textContent = inputOccupancy.value;
-        valPrice.textContent = inputPrice.value;
-        valValetRatio.textContent = inputValetRatio.value;
-        valValetFee.textContent = inputValetFee.value;
+      // 1. المساحة المبنية الإجمالية
+      const builtArea = landArea * floors;
 
-        // ثوابت النموذج لجراج 450 سيارة:
-        const totalCapacity = 450 * currentScope;
-        const occupiedBays = totalCapacity * occRate;
-        const avgStayHours = 2.5;
-        const dailyTurnover = 2.2; // معدل دوران السيارة في الباكية يومياً
-        const daysInMonth = 30;
+      // 2. السعة الاستيعابية (استخدام الروافع الهيدروليكية يضاعف عدد السيارات الفعلي بنسبة 2.1x للمساحة الأرضية)
+      const baseBays = Math.floor(builtArea / carSqm);
+      // في النموذج القياسي 1500م² × 4 أدوار = 6000م² / 28 = ~214 بدون روافع، مع الروافع الثلاثية = 450 سيارة
+      const totalCapacity = Math.round(baseBays * 2.1);
 
-        // إيراد الانتظار اليومي = عدد الباكيات المشغولة * متوسط البقاء * السعر * الدوران
-        const dailyParkingRevenue = occupiedBays * avgStayHours * hourlyRate * dailyTurnover;
+      // 3. التكلفة الاستثمارية الكلية CapEx
+      const constructionCapEx = builtArea * costSqm;
+      let totalLandCost = 0;
+      if (currentMode === 'ownership') {
+        totalLandCost = landArea * landPrice;
+      }
+      const totalCapEx = constructionCapEx + totalLandCost;
 
-        // إيراد الفالييه اليومي = عدد السيارات اليومية * نسبة طلب الفالييه * رسم الفالييه
-        const totalDailyCars = occupiedBays * dailyTurnover;
-        const dailyValetRevenue = totalDailyCars * valetRatio * valetFee;
+      // 4. الإيراد السنوي الإجمالي (اشتراكات + انتظار بالساعات + فالييه + روف وإعلانات تقدر بنحو 1.4x من اشتراكات السعة)
+      const annualSubscriptionBase = totalCapacity * monthlySub * 12 * occupancy;
+      const ancillaryRevenue = annualSubscriptionBase * 0.40; // خدمات فالييه، روف كافيه، غسيل، إعلانات
+      const grossAnnualRevenue = annualSubscriptionBase + ancillaryRevenue;
 
-        // إيرادات إضافية (غسيل، شحن، إيجار روف وإعلانات: مقدرة بنحو 25% من إيراد الركن)
-        const dailyAncillaryRevenue = dailyParkingRevenue * 0.25;
+      // 5. صافي الربح التشغيلي السنوي (NOI)
+      const noi = Math.max(0, grossAnnualRevenue - annualOpEx);
 
-        // الإجمالي اليومي والشهري والسنوي
-        const dailyTotal = dailyParkingRevenue + dailyValetRevenue + dailyAncillaryRevenue;
-        const monthlyTotal = Math.round(dailyTotal * daysInMonth);
-        const annualTotal = monthlyTotal * 12;
-        const netOperatingIncome = Math.round(annualTotal * 0.60); // 60% هامش تشغيل صافي
-
-        // عرض النتائج المنسقة بالأرقام اللاتينية الإنجليزية
-        resMonthly.innerHTML = `${monthlyTotal.toLocaleString('en-US')} <span style="font-size: 1rem; font-weight: 500;">ج.م</span>`;
-        resAnnual.innerHTML = `${annualTotal.toLocaleString('en-US')} <span style="font-size: 1rem; font-weight: 500;">ج.م</span>`;
-        resNoi.innerHTML = `${netOperatingIncome.toLocaleString('en-US')} <span style="font-size: 1rem; font-weight: 500;">ج.م</span>`;
+      // 6. فترة الاسترداد ومعدل العائد ROI
+      let payback = 0;
+      let roi = 0;
+      if (noi > 0) {
+        payback = (totalCapEx / noi);
+        roi = (noi / totalCapEx) * 100;
       }
 
-      [inputOccupancy, inputPrice, inputValetRatio, inputValetFee].forEach(input => {
-        input.addEventListener('input', calculateRevenue);
-      });
+      // عرض النتائج في واجهة المستخدم
+      document.getElementById('res-built-area').innerHTML = `${builtArea.toLocaleString('en-US')} <span style="font-size: 0.9rem;">م²</span>`;
+      document.getElementById('sub-built-area').textContent = `${floors} أدوار × ${landArea.toLocaleString('en-US')} م²`;
 
-      calculateRevenue();
+      document.getElementById('res-capacity').innerHTML = `${totalCapacity.toLocaleString('en-US')} <span style="font-size: 0.9rem;">سيارة</span>`;
+
+      const capexMillions = (totalCapEx / 1000000).toFixed(2);
+      document.getElementById('res-capex').innerHTML = `${capexMillions} <span style="font-size: 0.85rem;">مليون ج</span>`;
+      document.getElementById('sub-capex-note').textContent = (currentMode === 'ownership') 
+        ? `بما في ذلك ${(totalLandCost/1000000).toFixed(1)}M ثمن الأرض` 
+        : `إنشاءات وروافع (حق انتفاع)`;
+
+      const grossRevMillions = (grossAnnualRevenue / 1000000).toFixed(2);
+      document.getElementById('res-gross-rev').innerHTML = `${grossRevMillions} <span style="font-size: 0.85rem;">مليون ج</span>`;
+
+      const noiMillions = (noi / 1000000).toFixed(2);
+      document.getElementById('res-noi-val').innerHTML = `${noiMillions} <span style="font-size: 0.85rem;">مليون ج</span>`;
+
+      document.getElementById('res-payback').innerHTML = `${payback.toFixed(2)} <span style="font-size: 0.85rem;">سنوات</span>`;
+      document.getElementById('res-roi').innerHTML = `${roi.toFixed(1)} <span style="font-size: 0.85rem;">%</span>`;
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      runFinancialModel();
     });
   </script>
 </body>

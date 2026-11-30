@@ -4,9 +4,232 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>الدراسة الفنية ومنظومة باكية فالييه — باكية | Pakya</title>
-  <meta name="description" content="الدراسة الفنية والهندسية لجراجات باكية الذكية: المقطع الإنشائي، الروافع الهيدروليكية لسعة 450 سيارة، ومنظومة أسطول السكوترات والتطبيقات الرقمية.">
+  <meta name="description" content="الدراسة الفنية والهندسية لجراجات باكية الذكية: المقطع الإنشائي، معرض التصاميم، مقارنة نظم البناء، دليل الشركات، والكود المصري ومواصفات MVP.">
   <link rel="stylesheet" href="css/style.css">
   <style>
+    /* معرض التصورات المعمارية */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 1.5rem;
+      margin-top: 1.5rem;
+    }
+    .gallery-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      cursor: pointer;
+      position: relative;
+      transition: all var(--transition-normal);
+      box-shadow: var(--shadow-card);
+    }
+    .gallery-card:hover {
+      transform: translateY(-6px);
+      border-color: var(--brand-primary);
+      box-shadow: var(--shadow-card), var(--shadow-glow);
+    }
+    .gallery-img-wrap {
+      position: relative;
+      width: 100%;
+      height: 240px;
+      overflow: hidden;
+      background: #090D16;
+    }
+    .gallery-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.5s ease;
+    }
+    .gallery-card:hover .gallery-img-wrap img {
+      transform: scale(1.08);
+    }
+    .gallery-badge {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: rgba(9, 13, 22, 0.85);
+      backdrop-filter: blur(8px);
+      color: var(--brand-primary);
+      border: 1px solid rgba(var(--brand-primary-rgb), 0.4);
+      padding: 4px 10px;
+      border-radius: var(--radius-full);
+      font-size: 0.75rem;
+      font-weight: 600;
+      z-index: 2;
+    }
+    .gallery-caption {
+      padding: 1.25rem;
+    }
+    .gallery-caption h3 {
+      font-size: 1.15rem;
+      margin-bottom: 0.4rem;
+      color: var(--text-primary);
+    }
+    .gallery-caption p {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+    .gallery-zoom-icon {
+      position: absolute;
+      bottom: 12px;
+      left: 12px;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: rgba(0, 229, 153, 0.9);
+      color: #090D16;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: all 0.3s ease;
+    }
+    .gallery-card:hover .gallery-zoom-icon {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Lightbox Modal */
+    .lightbox-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.9);
+      backdrop-filter: blur(12px);
+      z-index: 9999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+    .lightbox-modal.active {
+      display: flex;
+      opacity: 1;
+    }
+    .lightbox-content {
+      position: relative;
+      max-width: 1000px;
+      width: 100%;
+      text-align: center;
+    }
+    .lightbox-img {
+      max-width: 100%;
+      max-height: 78vh;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-subtle);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8);
+      object-fit: contain;
+    }
+    .lightbox-title {
+      margin-top: 1rem;
+      color: var(--text-primary);
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+    .lightbox-desc {
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+      margin-top: 0.25rem;
+    }
+    .lightbox-close {
+      position: absolute;
+      top: -45px;
+      left: 0;
+      background: rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #FFFFFF;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      transition: all 0.2s ease;
+    }
+    .lightbox-close:hover {
+      background: var(--brand-danger);
+      color: #fff;
+    }
+
+    /* جدول مقارنة نظم البناء */
+    .comparison-table-wrap {
+      overflow-x: auto;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      margin-top: 2rem;
+    }
+    .comparison-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: right;
+      font-size: 0.92rem;
+    }
+    .comparison-table th {
+      padding: 1.2rem 1rem;
+      background: rgba(255, 255, 255, 0.03);
+      border-bottom: 2px solid var(--border-subtle);
+      font-weight: 700;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+    .comparison-table td {
+      padding: 1.1rem 1rem;
+      border-bottom: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      vertical-align: middle;
+    }
+    .comparison-table tr:hover td {
+      background: rgba(255, 255, 255, 0.02);
+    }
+    .comparison-table tr.highlight-row td {
+      background: rgba(var(--brand-primary-rgb), 0.06);
+    }
+
+    /* بطاقات دليل الشركات والتوريد */
+    .vendor-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 1.5rem;
+      margin-top: 1.5rem;
+    }
+    .vendor-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 1.75rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: var(--shadow-card);
+      transition: all var(--transition-fast);
+    }
+    .vendor-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--brand-primary);
+    }
+    .vendor-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 1rem;
+    }
+    .vendor-scope {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-top: 1rem;
+    }
+
     /* تنسيقات المقطع الهندسي التفاعلي للمبنى */
     .cross-section-container {
       display: grid;
@@ -62,6 +285,7 @@
     .floor-icon {
       font-size: 1.2rem;
     }
+
     /* تبويبات المنظومة الرقمية */
     .tech-tabs-header {
       display: flex;
@@ -139,6 +363,7 @@
             <li class="nav-item"><a href="index.html" class="nav-link">الرئيسية</a></li>
             <li class="nav-item"><a href="map.html" class="nav-link">الخريطة التفاعلية</a></li>
             <li class="nav-item"><a href="technical.html" class="nav-link active">الدراسة الفنية</a></li>
+            <li class="nav-item"><a href="valet.html" class="nav-link">باكية فالييه</a></li>
             <li class="nav-item"><a href="financials.html" class="nav-link">الجدوى المالية</a></li>
             <li class="nav-item"><a href="brand.html" class="nav-link">الهوية البصرية</a></li>
           </ul>
@@ -178,6 +403,7 @@
       <li><a href="index.html" class="drawer-nav-link"><span>الرئيسية</span> <span>🏠</span></a></li>
       <li><a href="map.html" class="drawer-nav-link"><span>الخريطة التفاعلية</span> <span>🗺️</span></a></li>
       <li><a href="technical.html" class="drawer-nav-link active"><span>الدراسة الفنية</span> <span>⚙️</span></a></li>
+      <li><a href="valet.html" class="drawer-nav-link"><span>باكية فالييه</span> <span>🛵</span></a></li>
       <li><a href="financials.html" class="drawer-nav-link"><span>الجدوى المالية</span> <span>📈</span></a></li>
       <li><a href="brand.html" class="drawer-nav-link"><span>الهوية البصرية</span> <span>🎨</span></a></li>
     </ul>
@@ -189,14 +415,135 @@
       
       <!-- عنوان الصفحة -->
       <div class="section-header" style="margin-bottom: 3rem;">
-        <span class="section-tag">الهندسة الإنشائية والروافع الذكية</span>
-        <h1 class="section-title">الدراسة الفنية ومنظومة «باكية فالييه»</h1>
+        <span class="section-tag">الهندسة الإنشائية والروافع الذكية — تحديث v1.1.0</span>
+        <h1 class="section-title">الدراسة الفنية والهندسية لمنظومة «باكية»</h1>
         <p class="section-subtitle">
-          مواصفات المبنى الذكي النموذجي على مساحة 1,500 م²، مضاعفة السعة لـ 450 سيارة بروافع هيدروليكية ثلاثية، والتحكم السحابي الكامل عبر أسطول السكوترات الكهربائية.
+          المواصفات الإنشائية القياسية، معرض التصورات المعمارية الواقعية، مقارنة نظم البناء والفك، دليل شركات المقاولات المعتمدة، ومتطلبات الكود المصري والـ MVP التقني.
         </p>
       </div>
 
-      <!-- المقطع الهندسي التفاعلي للمبنى (Interactive Building Cross-Section) -->
+      <!-- 1. معرض التصورات المعمارية (Architectural Gallery) -->
+      <section style="margin-bottom: 5rem;">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; flex-wrap: wrap; gap: 1rem;">
+          <div>
+            <span class="section-tag">التصورات الواقعية للمباني</span>
+            <h2 style="font-size: 1.75rem; color: var(--text-primary);">معرض التصميمات الهندسية (Architectural Gallery)</h2>
+            <p style="font-size: 0.95rem; color: var(--text-secondary);">اضغط على أي صورة لتكبيرها واستعراض التفاصيل الإنشائية عالية الدقة بتقنية Lightbox.</p>
+          </div>
+          <span class="badge badge-primary">نماذج الإسكندرية المعتمدة</span>
+        </div>
+
+        <div class="gallery-grid">
+          <!-- الصورة 1: الواجهة الخارجية والروف -->
+          <div class="gallery-card" onclick="openLightbox('assets/images/garage-exterior.jpg', 'الواجهة الزجاجية الذكية والروف كافيه السياحي (نموذج الإسكندرية)', 'تصميم معماري عصري يدمج بين الشاشات الإعلانية LED على المحاور الحيوية، وألواح الطاقة الشمسية، ومطعم بانورامي على الروف بإطلالة ساحلية.')">
+            <div class="gallery-img-wrap">
+              <span class="gallery-badge">الواجهة المعمارية</span>
+              <img src="assets/images/garage-exterior.jpg" alt="الواجهة الخارجية لجراج باكية الذكي" loading="lazy">
+              <div class="gallery-zoom-icon">🔍</div>
+            </div>
+            <div class="gallery-caption">
+              <h3>الواجهة الزجاجية والروف كافيه</h3>
+              <p>مبنى ذكي متعدد الطوابق بشاشات إعلانية تفاعلية وروف ترفيهي مطل يولد إيرادات غير مباشرة.</p>
+            </div>
+          </div>
+
+          <!-- الصورة 2: الروافع الهيدروليكية المكدسة -->
+          <div class="gallery-card" onclick="openLightbox('assets/images/garage-stackers.jpg', 'أنظمة الروافع الهيدروليكية والـ Puzzle Parking المجلفنة', 'هياكل معدنية مجلفنة على الساخن مقاومة لرطوبة الإسكندرية وملوحتها، بروافع ثلاثية ذكية ترفع الطاقة الاستيعابية إلى 450 سيارة.')">
+            <div class="gallery-img-wrap">
+              <span class="gallery-badge">الروافع الميكانيكية</span>
+              <img src="assets/images/garage-stackers.jpg" alt="الروافع الهيدروليكية ونظام التكديس" loading="lazy">
+              <div class="gallery-zoom-icon">🔍</div>
+            </div>
+            <div class="gallery-caption">
+              <h3>الروافع الهيدروليكية (Stackers)</h3>
+              <p>أنظمة هيدروليكية سريعة الصعود (38 ثانية) مع حساسات LPR وكاميرات مراقبة لكل باكية.</p>
+            </div>
+          </div>
+
+          <!-- الصورة 3: نقطة استقبال الفالييه والبوابات -->
+          <div class="gallery-card" onclick="openLightbox('assets/images/garage-valet-entrance.jpg', 'نقطة استلام Pakya Valet والبوابات الذكية بكاميرات 4K', 'بوابات دخول وخروج سريعة التعرف على اللوحات (LPR) مع منطقة استلام فندقية لعملاء الفالييه وأسطول السكوترات الكهربائية.')">
+            <div class="gallery-img-wrap">
+              <span class="gallery-badge">استقبال الفالييه</span>
+              <img src="assets/images/garage-valet-entrance.jpg" alt="بوابات الاستقبال والفالييه" loading="lazy">
+              <div class="gallery-zoom-icon">🔍</div>
+            </div>
+            <div class="gallery-caption">
+              <h3>بوابات الدخول ونقطة الفالييه</h3>
+              <p>مسارات ذكية مزودة بكاميرات فحص 4K فائقة الدقة وكاونتر تسليم لا تلامسي مع شواحن السكوترات.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. مقارنة نظم البناء الإنشائية والميكانيكية -->
+      <section style="margin-bottom: 5rem;">
+        <div class="section-header" style="margin-bottom: 1.5rem;">
+          <span class="section-tag">التحليل الإنشائي المقارن</span>
+          <h2 class="section-title">مقارنة نظم البناء: الخرساني مقابل المعدني والميكانيكي</h2>
+          <p class="section-subtitle">
+            دراسة دقيقة لاختيار النظام الإنشائي الأنسب لطبيعة الإسكندرية الساحلية وتحديات المياه الجوفية وعقود حق الانتفاع (BOT).
+          </p>
+        </div>
+
+        <div class="comparison-table-wrap">
+          <table class="comparison-table">
+            <thead>
+              <tr>
+                <th style="min-width: 180px;">وجه المقارنة</th>
+                <th style="min-width: 220px;">الخرسانة المسلحة التقليدية</th>
+                <th style="min-width: 240px; background: rgba(0, 229, 153, 0.12); color: var(--brand-primary);">الهيكل المعدني بالمسامير (Bolted Steel) ★ الموصى به</th>
+                <th style="min-width: 220px;">الأنظمة الميكانيكية بالكامل (Puzzle/Tower)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>مدة التنفيذ الموقعي</strong></td>
+                <td>12 – 18 شهراً (بطيئة جداً)</td>
+                <td style="font-weight: 700; color: var(--brand-primary);" class="num-en">4 – 7 أشهر (سريعة وقياسية)</td>
+                <td class="num-en">6 – 9 أشهر</td>
+              </tr>
+              <tr>
+                <td><strong>قابلية الفك وإعادة النقل (Relocation)</strong></td>
+                <td>0% (أصل ثابت لا ينقل، هدم كامل)</td>
+                <td style="font-weight: 700; color: var(--brand-primary);">85% – 90% (فك بالمسامير ونقل لموقع آخر)</td>
+                <td>95%+ (نظام ميكانيكي بالكامل)</td>
+              </tr>
+              <tr>
+                <td><strong>ملاءمة عقود حق الانتفاع (BOT)</strong></td>
+                <td>ضعيفة (تتطلب 20–25 سنة لاسترداد الاستثمار)</td>
+                <td style="font-weight: 700; color: var(--brand-primary);">مثالية (10–15 سنة، استرداد سريع للأصل)</td>
+                <td>ممتازة (مرونة تعاقدية عالية)</td>
+              </tr>
+              <tr>
+                <td><strong>تأثير المياه الجوفية بالإسكندرية</strong></td>
+                <td>بدرومات عميقة عالية التكلفة (نزح مياه وعزل مائي معقد)</td>
+                <td style="font-weight: 700; color: var(--brand-primary);">قواعد سطحية معزولة تقلل الحفر تحت منسوب المياه</td>
+                <td>قواعد شريطية محددة دون بدرومات عميقة</td>
+              </tr>
+              <tr>
+                <td><strong>مقاومة الملوحة والرطوبة الساحلية</strong></td>
+                <td>صدأ حديد التسليح ونحر الخرسانة بمرور الوقت</td>
+                <td style="font-weight: 700; color: var(--brand-primary);">جلفنة على الساخن (Hot-Dip Galv) + دهانات إيبوكسي بحرية C5-M</td>
+                <td>حماية جلفنة للروافع ومكونات الهيدروليك</td>
+              </tr>
+              <tr>
+                <td><strong>مقاومة الحريق والأمان</strong></td>
+                <td>أعلى مقاومة طبيعية للحريق (ساعتان إلى 4 ساعات)</td>
+                <td>دهانات منتفخة مقاومة للحريق (Intumescent Paint) لمدة 120 دقيقة</td>
+                <td>نظم إطفاء تلقائي رغوي ورذاذ مائي متطور</td>
+              </tr>
+              <tr>
+                <td><strong>توفير المساحة ومضاعفة السعة</strong></td>
+                <td>تستهلك الرامبات والممرات 45% من المسطح</td>
+                <td style="font-weight: 700; color: var(--brand-primary);">تستوعب روافع هيدروليكية تضاعف السعة 300%</td>
+                <td>توفير 50%–70% من البصمة الأفقية (تصل لـ 15 دوراً)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 3. المقطع المعماري التفاعلي للنموذج القياسي -->
       <section style="margin-bottom: 5rem;">
         <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; flex-wrap: wrap; gap: 1rem;">
           <div>
@@ -282,7 +629,7 @@
         </div>
       </section>
 
-      <!-- مقارنة السعة الهندسية (Chart.js) -->
+      <!-- 4. مقارنة السعة الهندسية (Chart.js) -->
       <section id="stackers" style="margin-bottom: 5rem; padding: 3rem 0; background: rgba(0, 0, 0, 0.15); border-radius: var(--radius-lg); border: 1px solid var(--border-subtle);">
         <div class="container">
           <div style="display: grid; grid-template-columns: 1fr 1.2fr; gap: 3rem; align-items: center;">
@@ -326,7 +673,231 @@
         </div>
       </section>
 
-      <!-- المنظومة الرقمية وتبويبات الفالييه والتحكم السحابي -->
+      <!-- 5. دليل شركات التنفيذ والتوريد المعتمدة (Approved EPC Directory) -->
+      <section style="margin-bottom: 5rem;">
+        <div class="section-header">
+          <span class="section-tag">سلاسل الإمداد والشراكات الصناعية</span>
+          <h2 class="section-title">دليل شركات المقاولات والتوريد المعتمدة</h2>
+          <p class="section-subtitle">
+            تحالفات استراتيجية مع كبرى الشركات المصنعة محلياً وإقليمياً وعالمياً لضمان أعلى معايير الجودة والتسليم في المواعيد المقررة.
+          </p>
+        </div>
+
+        <h3 style="font-size: 1.25rem; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+          <span>🇪🇬</span>
+          <span>الشركاء المحليون المعتمدون في مصر:</span>
+        </h3>
+        <div class="vendor-grid" style="margin-bottom: 2.5rem;">
+          <!-- رامك مصر -->
+          <div class="vendor-card">
+            <div>
+              <div class="vendor-header">
+                <div>
+                  <h4 style="font-size: 1.2rem; color: var(--text-primary);">رامك مصر (RAMEC Misr)</h4>
+                  <span style="font-size: 0.8rem; color: var(--text-muted);">حلول الجراجات الذكية والهيدروليكية</span>
+                </div>
+                <span class="badge badge-primary">المورد الميكانيكي</span>
+              </div>
+              <p style="font-size: 0.88rem; line-height: 1.6; color: var(--text-secondary);">
+                الشركة الرائدة في مصر في تصنيع وتركيب أنظمة الجراجات الميكانيكية والهيدروليكية والـ Puzzle Parking محلياً، مع مراكز صيانة وقطع غيار فورية وفِرق دعم معتمدة.
+              </p>
+            </div>
+            <div class="vendor-scope">
+              <span class="badge badge-secondary">تصنيع محلي</span>
+              <span class="badge badge-primary">صيانة 24/7</span>
+              <span class="badge badge-gold">اعتماد كود الحريق</span>
+            </div>
+          </div>
+
+          <!-- الزامل للحديد -->
+          <div class="vendor-card">
+            <div>
+              <div class="vendor-header">
+                <div>
+                  <h4 style="font-size: 1.2rem; color: var(--text-primary);">الزامل للحديد مصر (Zamil Steel)</h4>
+                  <span style="font-size: 0.8rem; color: var(--text-muted);">المباني المعدنية مسبقة الصنع (PEB)</span>
+                </div>
+                <span class="badge badge-secondary">الهياكل المعدنية</span>
+              </div>
+              <p style="font-size: 0.88rem; line-height: 1.6; color: var(--text-secondary);">
+                توريد الهياكل المعدنية المتطورة بالمسامير (Bolted Steel) المجلفنة على الساخن لضمان مقاومة الرذاذ الملحي الساحلي لمدينة الإسكندرية وسرعة التركيب الموقعي.
+              </p>
+            </div>
+            <div class="vendor-scope">
+              <span class="badge badge-secondary">جلفنة على الساخن</span>
+              <span class="badge badge-primary">تركيب خلال 90 يوماً</span>
+              <span class="badge badge-gold">شهادات ISO وCE</span>
+            </div>
+          </div>
+
+          <!-- المقاولون العرب -->
+          <div class="vendor-card">
+            <div>
+              <div class="vendor-header">
+                <div>
+                  <h4 style="font-size: 1.2rem; color: var(--text-primary);">المقاولون العرب (عثمان أحمد عثمان)</h4>
+                  <span style="font-size: 0.8rem; color: var(--text-muted);">الأعمال المدنية والأساسات التخصصية</span>
+                </div>
+                <span class="badge badge-gold">المقاول العام EPC</span>
+              </div>
+              <p style="font-size: 0.88rem; line-height: 1.6; color: var(--text-secondary);">
+                تنفيذ أعمال الخوازيق العميقة ونزح المياه الجوفية والأساسات الخاصة في مشروعات الكثافة الحضرية الكبرى بالإسكندرية وضمان الربط مع المرافق الحكومية.
+              </p>
+            </div>
+            <div class="vendor-scope">
+              <span class="badge badge-secondary">خبرة 60+ عاماً</span>
+              <span class="badge badge-primary">إدارة مشروعات عملاقة</span>
+              <span class="badge badge-gold">ربط شبكات المرافق</span>
+            </div>
+          </div>
+        </div>
+
+        <h3 style="font-size: 1.25rem; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+          <span>🌐</span>
+          <span>الشركاء والتقنيات العالمية:</span>
+        </h3>
+        <div class="vendor-grid">
+          <!-- Klaus Multiparking -->
+          <div class="vendor-card">
+            <div>
+              <div class="vendor-header">
+                <div>
+                  <h4 style="font-size: 1.2rem; color: var(--text-primary);">Klaus Multiparking</h4>
+                  <span style="font-size: 0.8rem; color: var(--text-muted);">ألمانيا (Germany)</span>
+                </div>
+                <span class="badge badge-primary">المعيار الذهبي الألماني</span>
+              </div>
+              <p style="font-size: 0.88rem; line-height: 1.6; color: var(--text-secondary);">
+                أعلى درجات الاعتمادية العالمية في أنظمة الـ Single & Double Stackers ومصاعد السيارات الهيدروليكية فائقة الصمت والسرعة، المعتمدة في كبرى مدن أوروبا.
+              </p>
+            </div>
+            <div class="vendor-scope">
+              <span class="badge badge-secondary">TÜV Certified</span>
+              <span class="badge badge-primary">Zero-Vibration</span>
+            </div>
+          </div>
+
+          <!-- Wöhr -->
+          <div class="vendor-card">
+            <div>
+              <div class="vendor-header">
+                <div>
+                  <h4 style="font-size: 1.2rem; color: var(--text-primary);">Wöhr Autoparksysteme</h4>
+                  <span style="font-size: 0.8rem; color: var(--text-muted);">ألمانيا (Germany)</span>
+                </div>
+                <span class="badge badge-secondary">الأبراج الأوتوماتيكية</span>
+              </div>
+              <p style="font-size: 0.88rem; line-height: 1.6; color: var(--text-secondary);">
+                متخصصون في الأبراج الرأسية فائقة السعة (Vertical Rotary & Multiparker) للأراضي ذات الواجهات الضيقة في محطة الرمل والمنشية.
+              </p>
+            </div>
+            <div class="vendor-scope">
+              <span class="badge badge-secondary">Fully Automated</span>
+              <span class="badge badge-gold">بصمة أرضية 100م² = 80 سيارة</span>
+            </div>
+          </div>
+
+          <!-- Mutrade -->
+          <div class="vendor-card">
+            <div>
+              <div class="vendor-header">
+                <div>
+                  <h4 style="font-size: 1.2rem; color: var(--text-primary);">Mutrade Industrial</h4>
+                  <span style="font-size: 0.8rem; color: var(--text-muted);">الصين (China)</span>
+                </div>
+                <span class="badge badge-gold">أعلى عائد استثماري CapEx</span>
+              </div>
+              <p style="font-size: 0.88rem; line-height: 1.6; color: var(--text-secondary);">
+                أفضل معادلة للقيمة الاقتصادية مقابل الطاقة الاستيعابية، توفر روافع ثلاثية ومزدوجة معتمدة دولياً بكلفة تنافسية تسرّع استرداد رأس المال.
+              </p>
+            </div>
+            <div class="vendor-scope">
+              <span class="badge badge-secondary">Cost-Effective</span>
+              <span class="badge badge-primary">توريد سريع</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. مواصفات الكود المصري ونطاق التطبيق MVP -->
+      <section style="margin-bottom: 5rem;">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+          
+          <!-- الكود المصري للجراجات -->
+          <div class="glass-card">
+            <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1.25rem;">
+              <span style="font-size: 1.8rem;">📐</span>
+              <div>
+                <h3 style="font-size: 1.25rem; color: var(--text-primary);">محددات الكود المصري للجراجات والمواقف</h3>
+                <span style="font-size: 0.8rem; color: var(--brand-primary);">وفق قرارات وزارة الإسكان والدفاع المدني</span>
+              </div>
+            </div>
+            <ul style="display: flex; flex-direction: column; gap: 0.75rem; font-size: 0.9rem; line-height: 1.6; color: var(--text-secondary); list-style: none;">
+              <li style="display: flex; gap: 0.5rem; align-items: flex-start;">
+                <span style="color: var(--brand-primary); font-weight: 700;">✓</span>
+                <div><strong>الارتفاع الصافي للطابق:</strong> لا يقل عن 2.80م إلى 3.00م لاستيعاب الروافع الميكانيكية وتمديدات مكافحة الحريق والتهوية.</div>
+              </li>
+              <li style="display: flex; gap: 0.5rem; align-items: flex-start;">
+                <span style="color: var(--brand-primary); font-weight: 700;">✓</span>
+                <div><strong>ميول وسعة الرامبات:</strong> أقصى ميل مسموح للرامب المستقيم 15% وعرض أدنى 6.0م للمسار المزدوج مع منحدرات انتقال 7.5%.</div>
+              </li>
+              <li style="display: flex; gap: 0.5rem; align-items: flex-start;">
+                <span style="color: var(--brand-primary); font-weight: 700;">✓</span>
+                <div><strong>فصل المداخل عن المخارج:</strong> بوابات مستقلة تماماً بزاوية رؤية لا تقل عن 90 درجة لتجنب تقاطعات حركة السير الخارجية.</div>
+              </li>
+              <li style="display: flex; gap: 0.5rem; align-items: flex-start;">
+                <span style="color: var(--brand-primary); font-weight: 700;">✓</span>
+                <div><strong>جسات التربة والمياه الجوفية:</strong> عمل 4 جسات بعمق لا يقل عن 25 متراً في أراضي الإسكندرية لتحديد نظام الأساسات ونزح المياه.</div>
+              </li>
+              <li style="display: flex; gap: 0.5rem; align-items: flex-start;">
+                <span style="color: var(--brand-primary); font-weight: 700;">✓</span>
+                <div><strong>اشتراطات الدفاع المدني المصري:</strong> رشاشات أوتوماتيكية، غاز FM200 للغرف الكهربائية، ومداخن سحب دخان Jet Fans بمعدل 10 دورات/ساعة.</div>
+              </li>
+            </ul>
+          </div>
+
+          <!-- نطاق النسخة الأولى للتطبيق MVP -->
+          <div class="glass-card" style="border-color: rgba(56, 189, 248, 0.3);">
+            <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1.25rem;">
+              <span style="font-size: 1.8rem;">📱</span>
+              <div>
+                <h3 style="font-size: 1.25rem; color: var(--text-primary);">نطاق النسخة التجريبية الأولى للتطبيق (MVP)</h3>
+                <span style="font-size: 0.8rem; color: var(--brand-secondary);">المرحلة الأولى للتشغيل والربط السحابي</span>
+              </div>
+            </div>
+            
+            <div style="background: rgba(56, 189, 248, 0.08); padding: 1rem; border-radius: var(--radius-md); border-right: 4px solid var(--brand-secondary); margin-bottom: 1.25rem;">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <span style="font-size: 0.85rem; color: var(--text-muted);">التكلفة التقديرية لتطوير الـ MVP:</span>
+                <span class="num-en" style="font-size: 1.15rem; font-weight: 700; color: var(--brand-secondary);">120,000 – 180,000 EGP</span>
+              </div>
+              <span style="font-size: 0.78rem; color: var(--text-muted);">مدة التنفيذ والبرمجة: 8 – 12 أسبوعاً فقط</span>
+            </div>
+
+            <ul style="display: flex; flex-direction: column; gap: 0.75rem; font-size: 0.9rem; line-height: 1.6; color: var(--text-secondary); list-style: none;">
+              <li style="display: flex; gap: 0.5rem; align-items: flex-start;">
+                <span style="color: var(--brand-secondary); font-weight: 700;">•</span>
+                <div><strong>الربط الشبكي للبوابات (Gate API):</strong> بروتوكول اتصال فوري يفتح البوابة آلياً عند قراءة الكاميرا لرقم لوحة العميل المسجل.</div>
+              </li>
+              <li style="display: flex; gap: 0.5rem; align-items: flex-start;">
+                <span style="color: var(--brand-secondary); font-weight: 700;">•</span>
+                <div><strong>تذكرة رقمية برمز QR ديناميكي:</strong> تتغير شفرتها كل 30 ثانية منعاً للتلاعب ومشاركة التذاكر بين السائقين.</div>
+              </li>
+              <li style="display: flex; gap: 0.5rem; align-items: flex-start;">
+                <span style="color: var(--brand-secondary); font-weight: 700;">•</span>
+                <div><strong>بوابة الدفع الفوري:</strong> تكامل مع InstaPay والمحافظ البنكية وبطاقات الدفع ميزة وفيزا وماستركارد.</div>
+              </li>
+              <li style="display: flex; gap: 0.5rem; align-items: flex-start;">
+                <span style="color: var(--brand-secondary); font-weight: 700;">•</span>
+                <div><strong>لوحة إدارة السعة اللحظية:</strong> تتيح لفريق العمل مراقبة وتوجيه السائقين للأدوار الشاغرة بضغطة زر.</div>
+              </li>
+            </ul>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- 7. المنظومة الرقمية وتبويبات الفالييه والتحكم السحابي -->
       <section style="margin-bottom: 4rem;">
         <div class="section-header">
           <span class="section-tag">المنظومة الرقمية والتنقل الذكي</span>
@@ -399,13 +970,16 @@
                 </li>
                 <li style="display: flex; gap: 0.5rem; align-items: flex-start;">
                   <span style="color: var(--brand-gold); font-weight: 700;">🛡️</span>
-                  <div><strong>فحص رقمي مصور وتأمين شامل:</strong> توثيق فوري لحالة السيارة من خلال 4 صور رقمية مشفرة ببطاقة NFC قبل استلام المفتاح.</div>
+                  <div><strong>فحص ذكي بكاميرات 4K وتوقيع رقمي:</strong> توثيق حالة السيارة بالكامل خلال 30 ثانية لتأمين أقصى حماية قانونية.</div>
                 </li>
                 <li style="display: flex; gap: 0.5rem; align-items: flex-start;">
                   <span style="color: var(--brand-gold); font-weight: 700;">👔</span>
                   <div><strong>طاقم مدرب ومؤهل:</strong> كباتن معتمدون أمنياً وفنياً بزيهم الفسفوري العاكس للرؤية الليلية.</div>
                 </li>
               </ul>
+              <div style="margin-top: 1.5rem;">
+                <a href="valet.html" class="btn btn-primary" style="font-size: 0.88rem;">استعرض دليل تشغيل باكية فالييه الكامل ←</a>
+              </div>
             </div>
 
             <div class="glass-card" style="padding: 2.5rem; text-align: center; border-color: rgba(245, 158, 11, 0.3);">
@@ -468,6 +1042,16 @@
     </div>
   </main>
 
+  <!-- نافذة تكبير الصور Lightbox Modal -->
+  <div class="lightbox-modal" id="lightboxModal" onclick="closeLightbox(event)">
+    <div class="lightbox-content">
+      <button class="lightbox-close" onclick="closeLightbox(event)">✕</button>
+      <img id="lightboxImg" class="lightbox-img" src="" alt="معاينة الصورة">
+      <h3 id="lightboxTitle" class="lightbox-title"></h3>
+      <p id="lightboxDesc" class="lightbox-desc"></p>
+    </div>
+  </div>
+
   <!-- التذييل الموحد -->
   <footer class="site-footer">
     <div class="container">
@@ -493,6 +1077,7 @@
             <li><a href="index.html">الرئيسية</a></li>
             <li><a href="map.html">الخريطة التفاعلية</a></li>
             <li><a href="technical.html">الدراسة الفنية</a></li>
+            <li><a href="valet.html">منظومة باكية فالييه</a></li>
             <li><a href="financials.html">الجدوى المالية</a></li>
             <li><a href="brand.html">الهوية البصرية</a></li>
           </ul>
@@ -502,7 +1087,7 @@
           <ul>
             <li><a href="#floors-diagram">المقطع الإنشائي للمبنى</a></li>
             <li><a href="#stackers">الروافع الهيدروليكية (Stackers)</a></li>
-            <li><a href="#tab-valet">أسطول سكوترات الفالييه</a></li>
+            <li><a href="valet.html">أسطول سكوترات الفالييه</a></li>
             <li><a href="#tab-admin">غرفة التحكم السحابي</a></li>
           </ul>
         </div>
@@ -516,7 +1101,7 @@
       </div>
       <div class="footer-bottom">
         <div>جميع الحقوق محفوظة © 2026 لمشروع «باكية | Pakya» — محافظة الإسكندرية</div>
-        <div>الإصدار: <span class="num-en">v1.0.0</span></div>
+        <div>الإصدار: <span class="num-en">v1.1.0</span></div>
       </div>
     </div>
   </footer>
@@ -525,6 +1110,34 @@
   <script src="js/charts.js"></script>
   <script src="js/main.js"></script>
   <script>
+    // منطق الـ Lightbox لتكبير الصور
+    const lightboxModal = document.getElementById('lightboxModal');
+    const lightboxImg = document.getElementById('lightboxImg');
+    const lightboxTitle = document.getElementById('lightboxTitle');
+    const lightboxDesc = document.getElementById('lightboxDesc');
+
+    function openLightbox(src, title, desc) {
+      lightboxImg.src = src;
+      lightboxTitle.textContent = title;
+      lightboxDesc.textContent = desc;
+      lightboxModal.classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeLightbox(e) {
+      if (e.target === lightboxModal || e.target.classList.contains('lightbox-close')) {
+        lightboxModal.classList.remove('active');
+        document.body.style.overflow = '';
+      }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && lightboxModal.classList.contains('active')) {
+        lightboxModal.classList.remove('active');
+        document.body.style.overflow = '';
+      }
+    });
+
     // منطق التفاعل للمقطع المعماري التفاعلي
     const floorData = {
       'roof': {

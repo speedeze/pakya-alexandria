@@ -824,6 +824,13 @@ a {
 /* ==========================================================================
    Responsive Breakpoints
    ========================================================================== */
+@media (max-width: 1200px) and (min-width: 1025px) {
+  .nav-link {
+    padding: 0.4rem 0.7rem;
+    font-size: 0.85rem;
+  }
+}
+
 @media (max-width: 1024px) {
   .nav-links {
     display: none;
