@@ -1,0 +1,1312 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>التطبيق والتكنولوجيا وإدارة المشروع — باكية | Pakya</title>
+  <meta name="description" content="البنية التكنولوجية لمنظومة باكية الذكية بالإسكندرية: المشغّل السينمائي التفاعلي 10 دقائق، معمارية التطبيق، إنترنت الأشياء IoT، ومنهجية إدارة المشروع PMO.">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    /* ==========================================================================
+       تنسيقات المشغّل السينمائي التفاعلي (Cinematic Motion Player)
+       ========================================================================== */
+    .player-outer-card {
+      background: #060911;
+      border: 1px solid rgba(0, 229, 153, 0.25);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8), 0 0 30px rgba(0, 229, 153, 0.15);
+      position: relative;
+      margin-bottom: 3rem;
+    }
+    .player-screen-16-9 {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      min-height: 400px;
+      max-height: 580px;
+      background: radial-gradient(circle at 50% 40%, #0d1726 0%, #050810 100%);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    /* خلفية الإسكندرية المتحركة في المشغل */
+    .alex-skyline-stage {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .alex-skyline-stage svg {
+      width: 100%;
+      height: 100%;
+      position: absolute;
+      bottom: 0;
+      left: 0;
+    }
+
+    /* عناصر الأنيميشن التفاعلي بالمسرح */
+    .motion-stage-content {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+    .motion-scene-box {
+      width: 100%;
+      max-width: 900px;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 2rem;
+      animation: sceneFadeIn 0.5s ease;
+    }
+    @keyframes sceneFadeIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* هاتف التطبيق المحاكي */
+    .simulated-phone {
+      width: 240px;
+      height: 380px;
+      background: #090D16;
+      border: 3px solid rgba(255, 255, 255, 0.2);
+      border-radius: 32px;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6), 0 0 20px rgba(0, 229, 153, 0.3);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      flex-shrink: 0;
+    }
+    .phone-notch {
+      width: 70px;
+      height: 12px;
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 6px;
+      margin: 0 auto 8px auto;
+    }
+    .phone-screen-inner {
+      background: #111827;
+      border-radius: 20px;
+      flex: 1;
+      padding: 10px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      font-size: 0.72rem;
+      position: relative;
+    }
+
+    /* لوحة التعليق النصي والترجمة المتزامنة */
+    .subtitles-bar {
+      position: absolute;
+      bottom: 20px;
+      left: 3%;
+      right: 3%;
+      z-index: 20;
+      background: rgba(9, 13, 22, 0.88);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(0, 229, 153, 0.35);
+      border-radius: var(--radius-md);
+      padding: 0.85rem 1.5rem;
+      text-align: center;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.5);
+    }
+    .subtitle-text {
+      color: #F8FAFC;
+      font-size: 0.98rem;
+      font-weight: 500;
+      line-height: 1.5;
+    }
+    .subtitle-chapter-tag {
+      font-size: 0.75rem;
+      color: var(--brand-primary);
+      font-weight: 700;
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    /* شريط التحكم بالفصول والتايم لاين */
+    .timeline-scrubber-bar {
+      display: flex;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.1);
+      cursor: pointer;
+      position: relative;
+    }
+    .timeline-segment {
+      flex: 1;
+      height: 100%;
+      position: relative;
+      border-right: 1px solid rgba(0, 0, 0, 0.4);
+      background: rgba(255, 255, 255, 0.05);
+      transition: background 0.2s ease;
+    }
+    .timeline-segment:hover {
+      background: rgba(0, 229, 153, 0.3);
+    }
+    .timeline-segment.passed {
+      background: var(--brand-primary);
+    }
+    .timeline-segment.active-seg {
+      background: linear-gradient(90deg, var(--brand-primary), var(--brand-secondary));
+      box-shadow: 0 0 10px var(--brand-primary);
+    }
+
+    /* عناصر التحكم بالمشغل */
+    .player-controls-bottom {
+      background: #090D16;
+      padding: 1rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .playback-btn-group {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+    .btn-ctrl {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      border-radius: var(--radius-full);
+      padding: 0.45rem 1rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: all var(--transition-fast);
+    }
+    .btn-ctrl:hover, .btn-ctrl.active {
+      background: var(--brand-primary);
+      color: #090D16;
+      border-color: var(--brand-primary);
+    }
+    .chapter-selector-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+    }
+    .chip-chap {
+      font-size: 0.75rem;
+      padding: 3px 10px;
+      border-radius: var(--radius-full);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-subtle);
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+    .chip-chap.active, .chip-chap:hover {
+      border-color: var(--brand-primary);
+      color: var(--brand-primary);
+      background: rgba(0, 229, 153, 0.1);
+    }
+
+    /* Modal نافذة السيناريو الكامل */
+    .script-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.88);
+      backdrop-filter: blur(14px);
+      z-index: 9999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+    .script-modal.active {
+      display: flex;
+    }
+    .script-modal-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      max-width: 900px;
+      width: 100%;
+      max-height: 85vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+    }
+    .script-modal-header {
+      padding: 1.25rem 1.5rem;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .script-modal-body {
+      padding: 1.5rem;
+      overflow-y: auto;
+      font-size: 0.9rem;
+      line-height: 1.8;
+      color: var(--text-secondary);
+    }
+
+    /* ==========================================================================
+       معمارية التطبيق وتبويبات المنظومة
+       ========================================================================== */
+    .app-tabs-wrap {
+      display: flex;
+      gap: 0.75rem;
+      margin-bottom: 2rem;
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 1rem;
+      overflow-x: auto;
+    }
+    .app-tab-btn {
+      padding: 0.75rem 1.4rem;
+      border-radius: var(--radius-full);
+      font-size: 0.95rem;
+      font-weight: 600;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all var(--transition-fast);
+      white-space: nowrap;
+    }
+    .app-tab-btn.active, .app-tab-btn:hover {
+      background: var(--brand-primary);
+      color: #090D16;
+      border-color: var(--brand-primary);
+      box-shadow: 0 4px 15px var(--brand-glow);
+    }
+    [data-theme="light"] .app-tab-btn.active {
+      background: var(--text-primary);
+      color: #FFFFFF;
+    }
+    .app-tab-pane {
+      display: none;
+    }
+    .app-tab-pane.active {
+      display: block;
+      animation: fadeIn 0.3s ease;
+    }
+
+    /* رسم بياني للمعمارية التقنية (Architecture Flow) */
+    .arch-diagram {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem;
+      margin-top: 2rem;
+    }
+    .arch-layer-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 1.75rem;
+      position: relative;
+      transition: all var(--transition-fast);
+    }
+    .arch-layer-card:hover {
+      border-color: var(--brand-primary);
+      transform: translateY(-4px);
+    }
+    .arch-layer-badge {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: var(--radius-full);
+      background: rgba(var(--brand-primary-rgb), 0.12);
+      color: var(--brand-primary);
+      border: 1px solid rgba(var(--brand-primary-rgb), 0.3);
+      display: inline-block;
+      margin-bottom: 1rem;
+    }
+
+    /* جدول مقارنة MVP و 2.0 */
+    .mvp-table-wrap {
+      overflow-x: auto;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      margin-top: 2rem;
+    }
+    .mvp-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: right;
+      font-size: 0.92rem;
+    }
+    .mvp-table th {
+      padding: 1.2rem 1rem;
+      background: rgba(255, 255, 255, 0.03);
+      border-bottom: 2px solid var(--border-subtle);
+      color: var(--text-primary);
+    }
+    .mvp-table td {
+      padding: 1.1rem 1rem;
+      border-bottom: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+    }
+    .mvp-table tr:hover td {
+      background: rgba(255, 255, 255, 0.02);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="ambient-glow"></div>
+
+  <!-- شريط التنقل الموحد -->
+  <header class="site-header">
+    <div class="reading-progress-bar"></div>
+    <div class="nav-container">
+      <nav class="nav-glass-bar">
+        <a href="index.html" class="nav-brand">
+          <div class="pakya-3d-scene">
+            <div class="pakya-3d-logo compact auto-float">
+              <span class="logo-bracket-left">[</span>
+              <div class="logo-p-core pakya-p-svg-container"></div>
+              <span class="logo-bracket-right">]</span>
+            </div>
+          </div>
+          <div class="brand-text">
+            <div class="brand-name">
+              <span>باكية</span>
+              <span class="num-en">Pakya</span>
+              <span class="badge-gov">الإسكندرية</span>
+            </div>
+            <span class="brand-tagline">التطبيق والتكنولوجيا</span>
+          </div>
+        </a>
+
+        <div class="nav-menu-wrapper">
+          <div class="nav-active-pill"></div>
+          <ul class="nav-links">
+            <li class="nav-item"><a href="index.html" class="nav-link">الرئيسية</a></li>
+            <li class="nav-item"><a href="map.html" class="nav-link">الخريطة التفاعلية</a></li>
+            <li class="nav-item"><a href="technical.html" class="nav-link">الدراسة الفنية</a></li>
+            <li class="nav-item"><a href="technology.html" class="nav-link active">التطبيق والتكنولوجيا</a></li>
+            <li class="nav-item"><a href="valet.html" class="nav-link">باكية فالييه</a></li>
+            <li class="nav-item"><a href="financials.html" class="nav-link">الجدوى المالية</a></li>
+            <li class="nav-item"><a href="brand.html" class="nav-link">الهوية البصرية</a></li>
+          </ul>
+        </div>
+
+        <div class="nav-actions">
+          <button class="btn-icon theme-toggle" aria-label="تبديل الوضع">
+            <span class="theme-icon"></span>
+          </button>
+          <button class="btn-icon btn-print" title="طباعة الصفحة" aria-label="طباعة">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="6 9 6 2 18 2 18 9"></polyline>
+              <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+              <rect x="6" y="14" width="12" height="8"></rect>
+            </svg>
+          </button>
+          <button class="btn-icon btn-mobile-toggle" aria-label="فتح القائمة">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <!-- الموبايل دراور -->
+  <div class="mobile-drawer-overlay"></div>
+  <aside class="mobile-drawer">
+    <div class="drawer-header">
+      <div class="brand-name"><span>باكية</span> <span class="num-en">Pakya</span></div>
+      <button class="btn-icon btn-drawer-close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+    </div>
+    <ul class="drawer-nav-links">
+      <li><a href="index.html" class="drawer-nav-link"><span>الرئيسية</span> <span>🏠</span></a></li>
+      <li><a href="map.html" class="drawer-nav-link"><span>الخريطة التفاعلية</span> <span>🗺️</span></a></li>
+      <li><a href="technical.html" class="drawer-nav-link"><span>الدراسة الفنية</span> <span>⚙️</span></a></li>
+      <li><a href="technology.html" class="drawer-nav-link active"><span>التطبيق والتكنولوجيا</span> <span>💻</span></a></li>
+      <li><a href="valet.html" class="drawer-nav-link"><span>باكية فالييه</span> <span>🛵</span></a></li>
+      <li><a href="financials.html" class="drawer-nav-link"><span>الجدوى المالية</span> <span>📈</span></a></li>
+      <li><a href="brand.html" class="drawer-nav-link"><span>الهوية البصرية</span> <span>🎨</span></a></li>
+    </ul>
+  </aside>
+
+  <!-- محتوى الصفحة الرئيسي -->
+  <main style="padding-top: calc(var(--nav-height) + 2rem); padding-bottom: 5rem;">
+    <div class="container">
+      
+      <!-- عنوان الصفحة -->
+      <div class="section-header" style="margin-bottom: 2.5rem;">
+        <span class="section-tag">البنية الرقمية وتكامل إنترنت الأشياء — تحديث v1.2.0</span>
+        <h1 class="section-title">التطبيق والتكنولوجيا وإدارة المشروع</h1>
+        <p class="section-subtitle">
+          المشغّل السينمائي التفاعلي لرحلة باكية بالإسكندرية (سيناريو 10 دقائق)، معمارية التطبيقات السحابية، تدفق بيانات إنترنت الأشياء IoT، ومنهجية الحوكمة والتشغيل PMO.
+        </p>
+      </div>
+
+      <!-- ==========================================================================
+           1. المشغّل السينمائي التفاعلي (Interactive Motion Walkthrough)
+           ========================================================================== -->
+      <section style="margin-bottom: 5rem;">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; flex-wrap: wrap; gap: 1rem;">
+          <div>
+            <span class="section-tag">العرض السينمائي التفاعلي الحي</span>
+            <h2 style="font-size: 1.75rem; color: var(--text-primary);">رحلة باكية في الإسكندرية (10 دقائق)</h2>
+            <p style="font-size: 0.95rem; color: var(--text-secondary);">استعراض متحرك تفاعلي يجسد رحلة التحول الحضري خطوة بخطوة مع الترجمة الصوتية والنصية المتزامنة.</p>
+          </div>
+          <button class="btn btn-secondary" onclick="openScriptModal()">
+            <span>📜 عرض سيناريو الإنتاج الكامل (10 دقائق)</span>
+          </button>
+        </div>
+
+        <!-- صندوق المشغل السينمائي -->
+        <div class="player-outer-card">
+          
+          <!-- شاشة العرض 16:9 وبداخلها المسرح الحي -->
+          <div class="player-screen-16-9" id="playerScreen">
+            
+            <!-- خلفية الإسكندرية الرسومية الساحلية -->
+            <div class="alex-skyline-stage">
+              <svg viewBox="0 0 1200 400" preserveAspectRatio="none">
+                <defs>
+                  <linearGradient id="seaGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#0e2338" />
+                    <stop offset="100%" stop-color="#060c18" />
+                  </linearGradient>
+                </defs>
+                <!-- البحر والأمواج -->
+                <path d="M0 320 Q 300 300, 600 320 T 1200 320 L 1200 400 L 0 400 Z" fill="url(#seaGrad)" opacity="0.6"/>
+                <!-- كوبري ستانلي الرمزي في الخلفية -->
+                <path d="M700 310 L700 240 Q750 200, 800 240 L800 310 Q850 200, 900 240 L900 310" stroke="rgba(56, 189, 248, 0.3)" stroke-width="4" fill="none" />
+                <path d="M680 310 L920 310" stroke="rgba(56, 189, 248, 0.4)" stroke-width="6" />
+                <!-- مبنى باكية الذكي المتوهج -->
+                <rect x="960" y="160" width="160" height="150" rx="8" fill="rgba(17, 24, 39, 0.85)" stroke="rgba(0, 229, 153, 0.5)" stroke-width="2"/>
+                <text x="1040" y="190" fill="#00E599" font-family="'Space Grotesk'" font-size="14" font-weight="bold" text-anchor="middle">[ P ] PAKYA</text>
+                <line x1="975" y1="210" x2="1105" y2="210" stroke="rgba(0, 229, 153, 0.3)" stroke-dasharray="4"/>
+                <line x1="975" y1="245" x2="1105" y2="245" stroke="rgba(0, 229, 153, 0.3)" stroke-dasharray="4"/>
+                <line x1="975" y1="280" x2="1105" y2="280" stroke="rgba(0, 229, 153, 0.3)" stroke-dasharray="4"/>
+              </svg>
+            </div>
+
+            <!-- محتوى المشهد الحي المتغير ديناميكياً -->
+            <div class="motion-stage-content">
+              <div class="motion-scene-box" id="sceneContentBox">
+                <!-- سيتم ملؤه آلياً بواسطة دالة renderChapterScene() -->
+              </div>
+            </div>
+
+            <!-- شريط الترجمة والتعليق النصي المتزامن -->
+            <div class="subtitles-bar">
+              <span class="subtitle-chapter-tag" id="subChapterTag">الفصل 1: أزمة الركن في الإسكندرية (00:00 - 01:45)</span>
+              <p class="subtitle-text" id="subText">الإسكندرية.. عروس البحر الأبيض المتوسط تواجه شللاً مرورياً يومياً على الكورنيش وسموحة نتيجة هدر 40% من عرض الشارع في الانتظار الخاطئ بالصف الثاني.</p>
+            </div>
+
+          </div>
+
+          <!-- شريط التايم لاين والمقاطع الـ 6 -->
+          <div class="timeline-scrubber-bar" id="timelineBar">
+            <div class="timeline-segment active-seg" data-idx="0" title="الفصل 1: أزمة الركن"></div>
+            <div class="timeline-segment" data-idx="1" title="الفصل 2: تطبيق العميل"></div>
+            <div class="timeline-segment" data-idx="2" title="الفصل 3: باكية فالييه"></div>
+            <div class="timeline-segment" data-idx="3" title="الفصل 4: الروافع والـ IoT"></div>
+            <div class="timeline-segment" data-idx="4" title="الفصل 5: غرفة العمليات"></div>
+            <div class="timeline-segment" data-idx="5" title="الفصل 6: التوسع والمستقبل"></div>
+          </div>
+
+          <!-- أزرار التحكم بالتشغيل والصوت -->
+          <div class="player-controls-bottom">
+            
+            <div class="playback-btn-group">
+              <button class="btn-ctrl" id="btnPlayPause" onclick="togglePlayPause()">
+                <span id="playIcon">▶</span>
+                <span id="playLabel">تشغيل العرض</span>
+              </button>
+              <button class="btn-ctrl" onclick="prevChapter()">⏮ السابق</button>
+              <button class="btn-ctrl" onclick="nextChapter()">التالي ⏭</button>
+              <span class="num-en" id="timeDisplay" style="color: var(--brand-secondary); font-size: 0.85rem; font-weight: 700; margin-right: 0.5rem;">00:00 / 10:00</span>
+            </div>
+
+            <!-- أزرار الانتقال المباشر للفصول -->
+            <div class="chapter-selector-chips">
+              <button class="chip-chap active" onclick="goToChapter(0)">1. الأزمة</button>
+              <button class="chip-chap" onclick="goToChapter(1)">2. التطبيق</button>
+              <button class="chip-chap" onclick="goToChapter(2)">3. الفالييه</button>
+              <button class="chip-chap" onclick="goToChapter(3)">4. الروافع والـ IoT</button>
+              <button class="chip-chap" onclick="goToChapter(4)">5. العمليات</button>
+              <button class="chip-chap" onclick="goToChapter(5)">6. التوسع</button>
+            </div>
+
+            <!-- زر التعليق الصوتي العربي Web Speech API -->
+            <div style="display: flex; gap: 0.5rem; align-items: center;">
+              <button class="btn-ctrl" id="btnVoiceToggle" onclick="toggleSpeechNarration()" title="تفعيل / كتم التعليق الصوتي الآلي">
+                <span id="voiceIcon">🔊</span>
+                <span id="voiceLabel">التعليق الصوتي (عربي)</span>
+              </button>
+            </div>
+
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ==========================================================================
+           2. معمارية التطبيق الرقمي (Pakya Ecosystem)
+           ========================================================================== -->
+      <section style="margin-bottom: 5rem;">
+        <div class="section-header">
+          <span class="section-tag">المنظومة البرمجية الموحدة</span>
+          <h2 class="section-title">معمارية تطبيقات «باكية» المتكاملة (Pakya Ecosystem)</h2>
+          <p class="section-subtitle">
+            ثلاث بوابات برمجية سحابية تتكامل لحظياً لخدمة قائد المركبة، كابتن الفالييه الميداني، وفريق الإدارة والتشغيل المركزي.
+          </p>
+        </div>
+
+        <!-- أزرار التبويبات -->
+        <div class="app-tabs-wrap">
+          <button class="app-tab-btn active" onclick="switchAppTab('app-customer')">📱 1. تطبيق العميل (Customer App)</button>
+          <button class="app-tab-btn" onclick="switchAppTab('app-captain')">🛵 2. تطبيق كابتن الفالييه (Valet Captain App)</button>
+          <button class="app-tab-btn" onclick="switchAppTab('app-admin')">🖥️ 3. لوحة الإدارة المركزية (Central Admin)</button>
+        </div>
+
+        <!-- تبويب 1: تطبيق العميل -->
+        <div class="app-tab-pane active" id="app-customer">
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; align-items: center;">
+            <div class="glass-card">
+              <span class="badge badge-primary" style="margin-bottom: 1rem;">تجربة مستخدم سهلة وسريعة</span>
+              <h3 style="font-size: 1.4rem; margin-bottom: 1rem; color: var(--text-primary);">المزايا الوظيفية لتطبيق السائقين</h3>
+              <ul style="display: flex; flex-direction: column; gap: 0.8rem; font-size: 0.92rem; color: var(--text-secondary); list-style: none;">
+                <li>✓ <strong>التسجيل الفوري بـ OTP:</strong> تسجيل دخول برقم الهاتف واستلام كود التحقق في ثانية واحدة دون ملء استمارات طويلة.</li>
+                <li>✓ <strong>خريطة الأدوار والباكيات الحية:</strong> استعراض الطاقة الاستيعابية لجراجات المدينة ومخطط الطابق المخصص وموقع الباكية بدقة.</li>
+                <li>✓ <strong>حجز مسبق مع مهلة وصول:</strong> إمكانية تثبيت مكان الانتظار قبل التحرك بـ 15 دقيقة مجاناً لضمان عدم شغل الباكية.</li>
+                <li>✓ <strong>تكامل الدفع الشامل:</strong> الدفع عبر InstaPay، المحافظ الإلكترونية، بطاقات ميزة، فيزا، ماستركارد، أو فوري.</li>
+                <li>✓ <strong>تذكرة QR متجددة كل 30 ثانية:</strong> باركود مشفر ديناميكياً يفتح البوابة آلياً ويمنع تصوير التذكرة أو تداولها.</li>
+                <li>✓ <strong>طلب باكية فالييه:</strong> استدعاء كابتن الفالييه قبل الوصول بـ 1 كم لتسليمه السيارة أو استلامها بضغطة زر.</li>
+              </ul>
+            </div>
+            <div class="glass-card" style="text-align: center; padding: 2.5rem; border-color: rgba(0, 229, 153, 0.3);">
+              <div style="font-size: 3rem; margin-bottom: 1rem;">📲</div>
+              <h4 style="font-size: 1.2rem; margin-bottom: 0.5rem;">تطبيق السائقين (iOS & Android)</h4>
+              <p style="font-size: 0.88rem; color: var(--text-secondary); margin-bottom: 1.5rem;">
+                تم تطوير التطبيق بالاعتماد على إطار Flutter عالي الكفاءة، مع دعم التنبيهات اللحظية عبر Push Notifications والربط بشاشات السيارات CarPlay و Android Auto.
+              </p>
+              <div style="display: flex; justify-content: center; gap: 0.5rem; flex-wrap: wrap;">
+                <span class="badge badge-primary">Flutter 3.x</span>
+                <span class="badge badge-secondary">Apple CarPlay</span>
+                <span class="badge badge-gold">Instant InstaPay</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- تبويب 2: تطبيق الكابتن -->
+        <div class="app-tab-pane" id="app-captain">
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; align-items: center;">
+            <div class="glass-card">
+              <span class="badge badge-gold" style="margin-bottom: 1rem;">الكفاءة والسرعة الميدانية</span>
+              <h3 style="font-size: 1.4rem; margin-bottom: 1rem; color: var(--text-primary);">أدوات كابتن «باكية فالييه»</h3>
+              <ul style="display: flex; flex-direction: column; gap: 0.8rem; font-size: 0.92rem; color: var(--text-secondary); list-style: none;">
+                <li>✓ <strong>استقبال وتوجيه الطلبات التلقائي:</strong> خوارزمية ذكية ترسل طلب العميل لأقرب كابتن فالييه متاح بنطاق 1 كم.</li>
+                <li>✓ <strong>تتبع الـ GPS الدقيق:</strong> مسار ملاحي مباشر يحدد موقع وقوف العميل أمام المطعم أو البرج الطبي بدقة مترية.</li>
+                <li>✓ <strong>نموذج الفحص الرقمي (Checklist):</strong> توثيق سريع لحالة السيارة وإمضاء العميل بإصبعه على الشاشة خلال 30 ثانية.</li>
+                <li>✓ <strong>الفتح الآلي للبوابات بالجراج:</strong> يفتح تطبيق الكابتن بوابات الجراج والروافع الهيدروليكية عبر بروتوكول Bluetooth BLE مشفر.</li>
+                <li>✓ <strong>محفظة الحوافز والتقييم الأسبوعي:</strong> متابعة تقييمات العملاء والعمولات الإضافية والبونص الأسبوعي مباشرة.</li>
+              </ul>
+            </div>
+            <div class="glass-card" style="text-align: center; padding: 2.5rem; border-color: rgba(245, 158, 11, 0.3);">
+              <div style="font-size: 3rem; margin-bottom: 1rem;">🛵</div>
+              <h4 style="font-size: 1.2rem; margin-bottom: 0.5rem;">تطبيق الكابتن والتشغيل الميداني</h4>
+              <p style="font-size: 0.88rem; color: var(--text-secondary); margin-bottom: 1.5rem;">
+                واجهة عالية التباين مخصصة للعمل تحت أشعة الشمس الساطعة نهاراً والرؤية الليلية بالكورنيش، مع استهلاك فائق الانخفاض للبطارية.
+              </p>
+              <div style="display: flex; justify-content: center; gap: 0.5rem; flex-wrap: wrap;">
+                <span class="badge badge-gold">Auto Dispatch</span>
+                <span class="badge badge-secondary">BLE Beacons</span>
+                <span class="badge badge-primary">GPS Geofencing</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- تبويب 3: لوحة الإدارة المركزية -->
+        <div class="app-tab-pane" id="app-admin">
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; align-items: center;">
+            <div class="glass-card">
+              <span class="badge badge-secondary" style="margin-bottom: 1rem;">التحكم السحابي وحوكمة البيانات</span>
+              <h3 style="font-size: 1.4rem; margin-bottom: 1rem; color: var(--text-primary);">لوحة تحكم المشغل وغرفة العمليات</h3>
+              <ul style="display: flex; flex-direction: column; gap: 0.8rem; font-size: 0.92rem; color: var(--text-secondary); list-style: none;">
+                <li>✓ <strong>مراقبة الإشغال المباشرة (Live Telemetry):</strong> شاشات تفاعلية تعرض حالة الـ 4,950 باكية بالـ 11 جراجاً في الإسكندرية.</li>
+                <li>✓ <strong>محرك التسعير الديناميكي:</strong> تعديل أسعار الانتظار بالساعات وفق مواسم الذروة الصيفية وعطلات نهاية الأسبوع بضغطة زر.</li>
+                <li>✓ <strong>إدارة الأدوار والصيانة:</strong> عزل أي دور أو رافعة هيدروليكية لأعمال الصيانة الوقائية دون التأثير على حركة باقي المبنى.</li>
+                <li>✓ <strong>التقارير المالية والمحاسبية:</strong> تصدير فوري لدفاتر اليومية، إيرادات الاشتراكات، والفالييه بصيغ Excel وPDF.</li>
+                <li>✓ <strong>الربط مع إدارة مرور الإسكندرية:</strong> مشاركة بيانات الكثافة اللحظية لتحديث شاشات الإرشاد المروري على الكورنيش.</li>
+              </ul>
+            </div>
+            <div class="glass-card" style="text-align: center; padding: 2.5rem; border-color: rgba(56, 189, 248, 0.3);">
+              <div style="font-size: 3rem; margin-bottom: 1rem;">🖥️</div>
+              <h4 style="font-size: 1.2rem; margin-bottom: 0.5rem;">Web Dashboard (React + Cloud)</h4>
+              <p style="font-size: 0.88rem; color: var(--text-secondary); margin-bottom: 1.5rem;">
+                لوحة تحكم ويب سحابية مبنية بتقنيات React و Next.js و Node.js، مع حماية متقدمة متعددة المستويات RBAC وشهادات تشفير SSL/TLS.
+              </p>
+              <div style="display: flex; justify-content: center; gap: 0.5rem; flex-wrap: wrap;">
+                <span class="badge badge-secondary">Next.js & Node</span>
+                <span class="badge badge-primary">WebSockets</span>
+                <span class="badge badge-gold">Enterprise RBAC</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- جدول مقارنة النسخة الأولى MVP مقابل النسخة المتقدمة 2.0 -->
+        <div class="mvp-table-wrap">
+          <table class="mvp-table">
+            <thead>
+              <tr>
+                <th style="min-width: 180px;">الخاصية والمحور</th>
+                <th style="min-width: 250px; background: rgba(0, 229, 153, 0.08); color: var(--brand-primary);">النسخة الأولى (MVP v1.0) — المرحلة التأسيسية</th>
+                <th style="min-width: 250px;">النسخة المتقدمة (v2.0) — مرحلة التوسع والذكاء الاصطناعي</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>التكلفة التقديرية للتطوير</strong></td>
+                <td style="font-weight: 700; color: var(--brand-primary);" class="num-en">120,000 – 180,000 ج.م</td>
+                <td class="num-en">450,000 – 700,000 ج.م</td>
+              </tr>
+              <tr>
+                <td><strong>المدة الزمنية للإطلاق</strong></td>
+                <td style="font-weight: 700; color: var(--brand-primary);" class="num-en">6 – 8 أسابيع فقط</td>
+                <td class="num-en">4 – 6 أشهر</td>
+              </tr>
+              <tr>
+                <td><strong>نظام الحجز والـ QR</strong></td>
+                <td>حجز مباشر قبل الوصول + QR يتغير كل 30 ثانية</td>
+                <td>حجز مسبق لشهور + تذاكر عائلية وتكامل المحافظ الذكية</td>
+              </tr>
+              <tr>
+                <td><strong>محرك التسعير</strong></td>
+                <td>تسعير ثابت ومعلن (ساعة / يومي / اشتراك شهري)</td>
+                <td>تسعير ديناميكي بالذكاء الاصطناعي يتكيف مع حركة المرور</td>
+              </tr>
+              <tr>
+                <td><strong>بوابات الدفع المدعومة</strong></td>
+                <td>بطاقات بنكية + محفظة ميزة + إنستاباي InstaPay</td>
+                <td>دفع تلقائي عبر رقم اللوحة LPR دون لمس الهاتف</td>
+              </tr>
+              <tr>
+                <td><strong>الذكاء الاصطناعي والتنبؤ</strong></td>
+                <td>حساب الإشغال الفعلي فقط</td>
+                <td>توقع نسب التكدس قبل 3 ساعات واقتراح مسارات بديلة</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ==========================================================================
+           3. البنية التكنولوجية والربط التقني (Tech Stack & IoT Architecture)
+           ========================================================================== -->
+      <section style="margin-bottom: 5rem;">
+        <div class="section-header">
+          <span class="section-tag">هندسة النظم وإنترنت الأشياء</span>
+          <h2 class="section-title">البنية التكنولوجية وتدفق البيانات (IoT Architecture)</h2>
+          <p class="section-subtitle">
+            ربط متناغم بين أجهزة الاستشعار بالموقع، السحابة الآمنة، وتطبيقات المستخدمين بسرعة معالجة أقل من 200 ميلي ثانية.
+          </p>
+        </div>
+
+        <div class="arch-diagram">
+          
+          <!-- الطبقة 1: الأجهزة الميدانية والـ IoT -->
+          <div class="arch-layer-card">
+            <span class="arch-layer-badge">طبقة الأجهزة الميدانية (Field IoT Layer)</span>
+            <h3 style="font-size: 1.25rem; margin-bottom: 0.75rem; color: var(--text-primary);">المستشعرات والروافع والبوابات</h3>
+            <ul style="display: flex; flex-direction: column; gap: 0.65rem; font-size: 0.88rem; color: var(--text-secondary); list-style: none;">
+              <li>📹 <strong>كاميرات 4K LPR:</strong> مسح ضوئي لحظي للوحات الأرقام العربية والإنجليزية.</li>
+              <li>⚡ <strong>بوابات إلكترونية ذكية بـ REST API:</strong> تستجيب لأمر الفتح خلال 0.8 ثانية.</li>
+              <li>📡 <strong>حساسات إشغال فوق صوتية (Ultrasonic):</strong> إضاءة LED مدمجة (أخضر=شاغر / أحمر=مشغول).</li>
+              <li>⚙️ <strong>وحدات التحكم الصناعية PLC:</strong> إدارة آمنة لدورات رفع الهيدروليك وأقفال الأمان.</li>
+            </ul>
+          </div>
+
+          <!-- الطبقة 2: السحابة والـ Backend -->
+          <div class="arch-layer-card" style="border-color: rgba(56, 189, 248, 0.4);">
+            <span class="arch-layer-badge" style="color: var(--brand-secondary); background: rgba(56, 189, 248, 0.12); border-color: rgba(56, 189, 248, 0.3);">طبقة السحابة والـ Backend</span>
+            <h3 style="font-size: 1.25rem; margin-bottom: 0.75rem; color: var(--text-primary);">الخوادم وبوابات الدفع والمعالجة</h3>
+            <ul style="display: flex; flex-direction: column; gap: 0.65rem; font-size: 0.88rem; color: var(--text-secondary); list-style: none;">
+              <li>☁️ <strong>خوادم سحابية عالية الإتاحة (High Availability):</strong> تضمن وقت تشغيل 99.98% دون انقطاع.</li>
+              <li>🗄️ <strong>قواعد بيانات مشفرة PostgreSQL + Redis:</strong> معالجة فورية لحالة الباكيات في الذاكرة.</li>
+              <li>💳 <strong>بوابات الدفع الإلكتروني المعتمدة:</strong> Paymob، Fawry، وربط البنك المركزي InstaPay.</li>
+              <li>🔄 <strong>قنوات الـ WebSockets:</strong> بث حالة الباكيات الحية لهواتف السائقين دون الحاجة للتحديث اليدوي.</li>
+            </ul>
+          </div>
+
+          <!-- الطبقة 3: واجهات وتطبيقات المستخدمين -->
+          <div class="arch-layer-card" style="border-color: rgba(245, 158, 11, 0.4);">
+            <span class="arch-layer-badge" style="color: var(--brand-gold); background: rgba(245, 158, 11, 0.12); border-color: rgba(245, 158, 11, 0.3);">طبقة التطبيقات والعملاء</span>
+            <h3 style="font-size: 1.25rem; margin-bottom: 0.75rem; color: var(--text-primary);">تطبيقات الهاتف والـ Geofencing</h3>
+            <ul style="display: flex; flex-direction: column; gap: 0.65rem; font-size: 0.88rem; color: var(--text-secondary); list-style: none;">
+              <li>📍 <strong>نطاقات الـ Geofencing الجغرافية:</strong> استشعار اقتراب العميل بنطاق 1 كم واستنفار كابتن الفالييه.</li>
+              <li>🔔 <strong>إشعارات الدفع (Firebase Push Notifications):</strong> تنبيهات انتهاء الوقت والحساب والتذاكر.</li>
+              <li>🚘 <strong>تكامل CarPlay و Android Auto:</strong> الملاحة وحجز الباكية مباشرة من شاشة السيارة دون لمس الهاتف.</li>
+              <li>📊 <strong>شاشات غرفة العمليات (Telemetry):</strong> عرض مصفوفة التكدس وسرعة الفالييه لحظياً.</li>
+            </ul>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ==========================================================================
+           4. منهجية إدارة المشروع والتشغيل (Project Management & Governance)
+           ========================================================================== -->
+      <section style="margin-bottom: 4rem;">
+        <div class="section-header">
+          <span class="section-tag">الحوكمة وضمان الجودة</span>
+          <h2 class="section-title">منهجية إدارة المشروع والتشغيل اليومي (PMO & SLAs)</h2>
+          <p class="section-subtitle">
+            خطة متكاملة تنظم مرحلة التأسيس السريع للمواقع الـ 11 وحوكمة التشغيل اليومي لضمان الالتزام بأعلى معايير الخدمة.
+          </p>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+          
+          <!-- المرحلة 1: التأسيس والتنفيذ PMO -->
+          <div class="glass-card">
+            <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1.25rem;">
+              <span style="font-size: 1.8rem;">🏗️</span>
+              <div>
+                <h3 style="font-size: 1.3rem; color: var(--text-primary);">1. مكتب إدارة المشروع ومرحلة التأسيس (PMO)</h3>
+                <span style="font-size: 0.8rem; color: var(--brand-primary);">جدول زمني تنفيذي محكم (4 إلى 7 أشهر)</span>
+              </div>
+            </div>
+            <ul style="display: flex; flex-direction: column; gap: 0.75rem; font-size: 0.9rem; color: var(--text-secondary); list-style: none;">
+              <li><strong>1. استيفاء التراخيص والدفاع المدني:</strong> إنجاز الموافقات وتصاريح الحفر بالتنسيق مع ديوان محافظة الإسكندرية (أسبوع 1–4).</li>
+              <li><strong>2. الجسات واختبارات التربة:</strong> عمل 4 جسات بعمق 25 متراً وعزل الأساسات ضد المياه الجوفية الساحلية (أسبوع 3–6).</li>
+              <li><strong>3. توريد وتركيب الهياكل المعدنية:</strong> تجميع الهياكل مسبقة الصنع والمسامير المجلفنة من الزامل للحديد (أسبوع 7–16).</li>
+              <li><strong>4. تركيب الروافع الهيدروليكية:</strong> تثبيت أنظمة رامك مصر أو Klaus واختبارات الأمان والأحمال (أسبوع 14–20).</li>
+              <li><strong>5. ربط النظم والتشغيل التجريبي:</strong> تركيب الكاميرات 4K والبوابات، واختبار التطبيق والدفع لمدة أسبوعين قبل الافتتاح.</li>
+            </ul>
+          </div>
+
+          <!-- المرحلة 2: التشغيل اليومي والحوكمة -->
+          <div class="glass-card" style="border-color: rgba(245, 158, 11, 0.3);">
+            <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1.25rem;">
+              <span style="font-size: 1.8rem;">📋</span>
+              <div>
+                <h3 style="font-size: 1.3rem; color: var(--text-primary);">2. الحوكمة والتشغيل واتفاقيات الخدمة (SLA)</h3>
+                <span style="font-size: 0.8rem; color: var(--brand-gold);">معايير جودة يومية ورقابة رقمية صارمة</span>
+              </div>
+            </div>
+            
+            <div style="margin-bottom: 1rem;">
+              <strong style="color: var(--text-primary); font-size: 0.95rem; display: block; margin-bottom: 0.4rem;">الهيكل التنظيمي الميداني لكل فرع:</strong>
+              <div style="display: flex; flex-wrap: wrap; gap: 0.4rem;">
+                <span class="badge badge-primary">مدير موقع</span>
+                <span class="badge badge-secondary">محاسب فرع</span>
+                <span class="badge badge-gold">مهندس/فني هيدروليك</span>
+                <span class="badge" style="background: rgba(255,255,255,0.06);">مشرف أمن وسلامة</span>
+                <span class="badge badge-primary">فريق كباتن الفالييه (15-25 كابتن)</span>
+              </div>
+            </div>
+
+            <ul style="display: flex; flex-direction: column; gap: 0.65rem; font-size: 0.88rem; color: var(--text-secondary); list-style: none;">
+              <li>⏱️ <strong>SLA زمن استلام الفالييه:</strong> وصول الكابتن لموقع العميل في أقل من 4 دقائق (إنذار آلي بالإدارة عند دقيقة 5).</li>
+              <li>🛡️ <strong>SLA تسليم السيارة للعميل:</strong> إحضار السيارة نظيفة وآمنة أمام الباب في أقل من 5 دقائق من طلب الاستدعاء.</li>
+              <li>🔧 <strong>الصيانة الوقائية:</strong> كشف دوري أسبوعي لضغوط الزيت الهيدروليكي وحساسات الأمان قبل ساعات الذروة.</li>
+              <li>📊 <strong>تدقيق الجودة الأسبوعي:</strong> مراجعة عشوائية لكاميرات الـ 4K وقياس مؤشر رضا العملاء CSAT (مستهدف ≥ 94%).</li>
+            </ul>
+          </div>
+
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- نافذة عرض سيناريو الإنتاج الكامل (10 دقائق) Modal -->
+  <div class="script-modal" id="scriptModal" onclick="closeScriptModal(event)">
+    <div class="script-modal-box">
+      <div class="script-modal-header">
+        <div>
+          <h3 style="font-size: 1.25rem; color: var(--text-primary);">سيناريو الإنتاج الكامل — فيلم «باكية» (10 دقائق)</h3>
+          <span style="font-size: 0.8rem; color: var(--brand-primary);">مقسم إلى 6 فصول زمنية مع المؤثرات البصرية والتعليق الصوتي</span>
+        </div>
+        <div style="display: flex; gap: 0.5rem; align-items: center;">
+          <button class="btn btn-primary" style="font-size: 0.8rem; padding: 0.35rem 0.85rem;" onclick="copyScriptText()">نسخ السيناريو 📋</button>
+          <button class="btn btn-secondary" style="font-size: 0.8rem; padding: 0.35rem 0.85rem;" onclick="downloadScriptFile()">تحميل كملف (.md) 💾</button>
+          <button class="btn-icon" onclick="closeScriptModalDirect()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+        </div>
+      </div>
+      <div class="script-modal-body" id="scriptModalBody">
+        <!-- يتم ملء محتوى السيناريو هنا تلقائياً -->
+      </div>
+    </div>
+  </div>
+
+  <!-- التذييل الموحد -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <div style="display: flex; align-items: center; gap: 0.6rem; margin-bottom: 1rem;">
+            <div class="pakya-3d-scene">
+              <div class="pakya-3d-logo compact">
+                <span class="logo-bracket-left">[</span>
+                <div class="logo-p-core pakya-p-svg-container"></div>
+                <span class="logo-bracket-right">]</span>
+              </div>
+            </div>
+            <strong style="font-size: 1.2rem; color: var(--text-primary);">باكية | <span class="num-en">Pakya</span></strong>
+          </div>
+          <p style="font-size: 0.9rem; line-height: 1.7; margin-bottom: 1.25rem; color: var(--text-secondary);">
+            منظومة المواقف الذكية لمحافظة الإسكندرية — حلول رقمية، أجهزة إنترنت الأشياء IoT، ومنهجية إدارة احترافية للمشروعات.
+          </p>
+        </div>
+        <div class="footer-col">
+          <h4>أقسام المنصة</h4>
+          <ul>
+            <li><a href="index.html">الرئيسية</a></li>
+            <li><a href="map.html">الخريطة التفاعلية</a></li>
+            <li><a href="technical.html">الدراسة الفنية</a></li>
+            <li><a href="technology.html">التطبيق والتكنولوجيا</a></li>
+            <li><a href="valet.html">منظومة باكية فالييه</a></li>
+            <li><a href="financials.html">الجدوى المالية</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>الركائز التكنولوجية</h4>
+          <ul>
+            <li><a href="#playerScreen">العرض السينمائي (10 دقائق)</a></li>
+            <li><a href="#app-customer">تطبيق العميل والـ QR</a></li>
+            <li><a href="#app-captain">تطبيق كابتن الفالييه</a></li>
+            <li><a href="#arch-diagram">بنية إنترنت الأشياء (IoT)</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>معايير الحوكمة</h4>
+          <p style="font-size: 0.85rem; line-height: 1.6; color: var(--text-secondary); margin-bottom: 0.75rem;">
+            مكتب إدارة مشروعات معتمد (PMO) ونظام SLA يضمن استجابة فالييه خلال 4 دقائق ونسبة توفر خوادم 99.98%.
+          </p>
+          <span class="badge badge-primary">SLA & PMO Compliant</span>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <div>جميع الحقوق محفوظة © 2026 لمشروع «باكية | Pakya» — محافظة الإسكندرية</div>
+        <div>الإصدار: <span class="num-en">v1.2.0</span></div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/main.js"></script>
+  <script>
+    /* ==========================================================================
+       بيانات فصول المشغل السينمائي الـ 6 (10 دقائق متزامنة)
+       ========================================================================== */
+    const CHAPTERS_DATA = [
+      {
+        id: 0,
+        title: "الفصل 1: أزمة الركن في عروس البحر الأبيض المتوسط",
+        timeRange: "00:00 – 01:45",
+        subtitle: "الإسكندرية.. عروس البحر الأبيض المتوسط، ملتقى التاريخ والسحر الساحلي. طبيعتها الشريطية الضيقة تحصر الحركة بين البحر والبحيرة، لتتحول رحلات اليوم إلى معاناة مستمرة بحثاً عن مكان ركن، مع هدر 40% من عرض الشوارع في الانتظار الخاطئ بالصف الثاني.",
+        speechText: "الإسكندرية عروس البحر الأبيض المتوسط. طبيعتها الشريطية تحصر الحركة بين البحر والبحيرة، ويضيع من وقت كل سائق أكثر من ثلاثين دقيقة للبحث عن مكان ركن. من هنا وُلدت باكية.",
+        renderHtml: `
+          <div style="flex: 1; text-align: right;">
+            <span class="badge badge-primary" style="margin-bottom: 0.5rem;">تشخيص الأزمة الحضرية</span>
+            <h3 style="font-size: 1.6rem; color: #F8FAFC; margin-bottom: 0.5rem;">معاناة الكورنيش وسموحة وستانلي</h3>
+            <p style="font-size: 0.95rem; color: #94A3B8; line-height: 1.6; margin-bottom: 1rem;">
+              طوابير بطيئة على طريق الجيش، تكدس يومي حول المجمعات الطبية في سموحة، وهدر هائل للوقت والوقود.
+            </p>
+            <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+              <span class="badge" style="background: rgba(244, 63, 94, 0.2); color: #F43F5E;">⚠️ 40% هدر في مساحة الشارع</span>
+              <span class="badge" style="background: rgba(245, 158, 11, 0.2); color: #F59E0B;">⏱️ 32 دقيقة زمن بحث</span>
+            </div>
+          </div>
+          <div class="simulated-phone">
+            <div class="phone-notch"></div>
+            <div class="phone-screen-inner" style="justify-content: center; align-items: center; text-align: center;">
+              <div style="font-size: 2rem; margin-bottom: 6px;">🚗💨</div>
+              <strong style="color: #F43F5E; font-size: 0.85rem;">تكدس مروري حرج!</strong>
+              <div style="font-size: 0.7rem; color: #94A3B8; margin-top: 4px;">سموحة / كورنيش ستانلي</div>
+              <div style="margin-top: 12px; background: rgba(244, 63, 94, 0.15); border: 1px solid #F43F5E; padding: 6px; border-radius: 6px; font-size: 0.68rem; color: #F8FAFC;">
+                لا توجد باكيات شاغرة في الشارع
+              </div>
+            </div>
+          </div>
+        `
+      },
+      {
+        id: 1,
+        title: "الفصل 2: ولادة باكية وتجربة تطبيق العميل",
+        timeRange: "01:45 – 03:30",
+        subtitle: "تبدأ التجربة بضغطة زر واحدة عبر تطبيق باكية. تفتح أمامك خريطة حية بكافة جراجات الإسكندرية، تحجز مكانك مسبقاً مع مهلة وصول 15 دقيقة مجاناً، وتدفع عبر إنستاباي أو المحافظ الإلكترونية لتحصل على تذكرة QR ديناميكية تتجدد كل 30 ثانية.",
+        speechText: "تبدأ تجربة باكية بضغطة زر واحدة. تفتح التطبيق فتجد خريطة حية بكافة الجراجات. تحجز باكيتك مسبقاً وتدفع عبر إنستاباي أو كارتك البنكي، وتستلم تذكرة رقمية متجددة.",
+        renderHtml: `
+          <div style="flex: 1; text-align: right;">
+            <span class="badge badge-primary" style="margin-bottom: 0.5rem;">التطبيق الذكي (Customer App)</span>
+            <h3 style="font-size: 1.6rem; color: #F8FAFC; margin-bottom: 0.5rem;">حجز فوري، دفع رقمي، وQR مشفر</h3>
+            <p style="font-size: 0.95rem; color: #94A3B8; line-height: 1.6; margin-bottom: 1rem;">
+              خريطة حية تفاعلية تعرض الباكيات الشاغرة فورياً، مع توجيه ملاحي دقيق حتى مدخل الجراج وبوابات الدفع الفوري.
+            </p>
+            <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+              <span class="badge badge-primary">QR مشفر كل 30 ثانية</span>
+              <span class="badge badge-secondary">مهلة 15 دقيقة وصول</span>
+              <span class="badge badge-gold">دفع InstaPay و Visa</span>
+            </div>
+          </div>
+          <div class="simulated-phone">
+            <div class="phone-notch"></div>
+            <div class="phone-screen-inner">
+              <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 4px;">
+                <span style="color: #00E599; font-weight: bold;">باكية | Pakya</span>
+                <span style="font-size: 0.65rem; color: #94A3B8;">سموحة</span>
+              </div>
+              <div style="margin: 8px 0; background: rgba(0, 229, 153, 0.1); border: 1px solid #00E599; border-radius: 8px; padding: 6px; text-align: center;">
+                <div style="font-size: 0.68rem; color: #94A3B8;">الباكية المحجوزة:</div>
+                <strong style="font-size: 1.1rem; color: #00E599;">الدور 2 - باكية 204</strong>
+              </div>
+              <!-- باركود QR متحرك -->
+              <div style="background: #FFFFFF; border-radius: 8px; padding: 8px; width: 85px; height: 85px; margin: 4px auto; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 10px rgba(0, 229, 153, 0.5);">
+                <div style="width: 100%; height: 100%; background: repeating-conic-gradient(#090D16 0% 25%, #FFFFFF 0% 50%) 50% / 12px 12px;"></div>
+              </div>
+              <div style="text-align: center; font-size: 0.65rem; color: #38BDF8; margin-top: 4px;">تحديث الرمز: <span class="num-en">18s</span></div>
+            </div>
+          </div>
+        `
+      },
+      {
+        id: 2,
+        title: "الفصل 3: منظومة «باكية فالييه» وأسطول السكوترات",
+        timeRange: "03:30 – 05:15",
+        subtitle: "وأنت على بعد كيلومتر واحد من وجهتك، يتحرك كابتن باكية فالييه بسكوتره الكهربائي ليكون في انتظارك. يضع سكوتره القابل للطي في حقيبة سيارتك، ويجري فحصاً ذكياً موثقاً عبر شاشة التابلت يوقع عليه العميل في ثلاثين ثانية فقط.",
+        speechText: "خدمة باكية فالييه تغير مفهوم الركن. يصلك الكابتن بسكوتره الكهربائي، ويضع السكوتر برفق في حقيبة سيارتك، ويجري فحصاً موثقاً في ثلاثين ثانية فقط بحماية تأمينية كاملة.",
+        renderHtml: `
+          <div style="flex: 1; text-align: right;">
+            <span class="badge badge-gold" style="margin-bottom: 0.5rem;">أسطول باكية فالييه السريع</span>
+            <h3 style="font-size: 1.6rem; color: #F8FAFC; margin-bottom: 0.5rem;">فحص ذكي في 30 ثانية وسكوتر بحقيبة السيارة</h3>
+            <p style="font-size: 0.95rem; color: #94A3B8; line-height: 1.6; margin-bottom: 1rem;">
+              لا تعطيل للشارع؛ فحص رقمي فوري موثق على تابلت الكابتن، وتأمين شامل يضمن سلامة سيارتك حتى استدعائها أمام باب خروجك.
+            </p>
+            <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+              <span class="badge badge-gold">سكوتر كهربائي مدمج</span>
+              <span class="badge badge-primary">توقيع رقمي E-Sign</span>
+              <span class="badge badge-secondary">تسليم في أقل من 4 دقائق</span>
+            </div>
+          </div>
+          <div class="simulated-phone" style="border-color: rgba(245, 158, 11, 0.4);">
+            <div class="phone-notch"></div>
+            <div class="phone-screen-inner" style="text-align: center;">
+              <span style="color: #F59E0B; font-weight: bold; font-size: 0.8rem;">فحص استلام المركبة</span>
+              <div style="margin: 8px auto; width: 100px; height: 50px; border: 1px dashed #F59E0B; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 0.65rem; color: #94A3B8;">
+                مجسم السيارة 360°
+              </div>
+              <div style="font-size: 0.68rem; color: #00E599; margin-bottom: 6px;">✓ تم التحقق بكاميرات 4K</div>
+              <div style="background: rgba(255,255,255,0.05); padding: 4px; border-radius: 6px; font-size: 0.65rem; color: #F8FAFC;">
+                توقيع العميل الإلكتروني:
+                <div style="font-family: cursive; font-size: 0.9rem; color: #38BDF8; margin-top: 2px;">Ahmed Zaki</div>
+              </div>
+            </div>
+          </div>
+        `
+      },
+      {
+        id: 3,
+        title: "الفصل 4: الهندسة العميقة: الروافع الهيدروليكية والـ IoT",
+        timeRange: "05:15 – 07:00",
+        subtitle: "في قطعة أرض بمساحة 1500م²، ضاعفت باكية السعة إلى 450 سيارة بروافع هيدروليكية ثلاثية وهياكل معدنية مجلفنة مقاومة لملوحة الإسكندرية. تعمل البوابات آلياً بالـ API مع كاميرات 4K LPR وحساسات فوق صوتية تنقل الإشغال لحظياً.",
+        speechText: "هندسة متطورة تضاعف سعة 1500 متر مربع إلى 450 سيارة بروافع هيدروليكية ثلاثية. حديد مجلفن يقاوم ملوحة الإسكندرية، وبوابات تفتح تلقائياً في أجزاء من الثانية.",
+        renderHtml: `
+          <div style="flex: 1; text-align: right;">
+            <span class="badge badge-secondary" style="margin-bottom: 0.5rem;">الهندسة الميكانيكية وإنترنت الأشياء</span>
+            <h3 style="font-size: 1.6rem; color: #F8FAFC; margin-bottom: 0.5rem;">روافع ثلاثية ومضاعفة السعة 300%</h3>
+            <p style="font-size: 0.95rem; color: #94A3B8; line-height: 1.6; margin-bottom: 1rem;">
+              صعود هيدروليكي آمن في 38 ثانية بأقفال ميكانيكية مزدوجة، وبوابات LPR تقرأ لوحات السيارات وتفتح آلياً عبر السحابة.
+            </p>
+            <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+              <span class="badge badge-primary">سعة 450 سيارة</span>
+              <span class="badge badge-secondary">صعود في 38 ثانية</span>
+              <span class="badge badge-gold">جلفنة بحرية C5-M</span>
+            </div>
+          </div>
+          <div style="background: rgba(17, 24, 39, 0.9); border: 2px solid #38BDF8; border-radius: 16px; padding: 1.25rem; width: 230px; text-align: center; box-shadow: 0 0 25px rgba(56, 189, 248, 0.2);">
+            <div style="font-size: 0.75rem; color: #94A3B8; margin-bottom: 4px;">حساس الرافعة الهيدروليكية</div>
+            <div style="font-size: 1.8rem; margin: 4px 0;">⚡ 38s</div>
+            <span class="badge badge-primary" style="font-size: 0.7rem;">قفل ميكانيكي نشط (Locked)</span>
+            <div style="margin-top: 10px; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 8px; font-size: 0.7rem; color: #38BDF8;">
+              كاميرا 4K LPR: متصلة 🟢
+            </div>
+          </div>
+        `
+      },
+      {
+        id: 4,
+        title: "الفصل 5: غرفة العمليات المركزية وإدارة المشروع (PMO)",
+        timeRange: "07:00 – 08:45",
+        subtitle: "تقف خلف هذا النجاح غرفة تحكم مركزية تراقب 11 موقعاً بالإسكندرية على مدار الساعة، وتتحكم بالتسعير الديناميكي وتوجه أسطول الفالييه وفق اتفاقيات مستوى الخدمة الصارمة (SLA) لتسليم السيارة في أقل من 5 دقائق.",
+        speechText: "وراء هذه السلاسة تقف غرفة تحكم مركزية تدير 11 موقعاً بالإسكندرية. تتابع نسب الإشغال حياً وتضمن تسليم السيارات في أقل من خمس دقائق وفق أعلى معايير الجودة.",
+        renderHtml: `
+          <div style="flex: 1; text-align: right;">
+            <span class="badge badge-primary" style="margin-bottom: 0.5rem;">حوكمة العمليات والـ SLAs</span>
+            <h3 style="font-size: 1.6rem; color: #F8FAFC; margin-bottom: 0.5rem;">غرفة التحكم وإدارة الأداء اللحظي</h3>
+            <p style="font-size: 0.95rem; color: #94A3B8; line-height: 1.6; margin-bottom: 1rem;">
+              متابعة حية للـ 4,950 باكية، صيانة وقائية بمستشعرات الضغط، ونظام إنذار فوري يضمن الالتزام الصارم بوقت التسليم.
+            </p>
+            <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+              <span class="badge badge-primary">SLA &lt; 5 دقائق</span>
+              <span class="badge badge-secondary">Live Telemetry</span>
+              <span class="badge badge-gold">إشغال لحظي 84%</span>
+            </div>
+          </div>
+          <div style="background: rgba(17, 24, 39, 0.95); border: 2px solid #00E599; border-radius: 16px; padding: 1.25rem; width: 240px; text-align: center; box-shadow: 0 0 25px rgba(0, 229, 153, 0.25);">
+            <div style="font-size: 0.75rem; color: #94A3B8;">مؤشر كفاءة التشغيل (Alex Central)</div>
+            <div class="num-en" style="font-size: 2.4rem; font-weight: 700; color: #00E599; margin: 4px 0;">84.6%</div>
+            <div style="font-size: 0.72rem; color: #F8FAFC; margin-bottom: 8px;">إجمالي الإشغال في المواقع الـ 11</div>
+            <div style="background: rgba(0,229,153,0.1); padding: 4px; border-radius: 6px; font-size: 0.7rem; color: #00E599;">
+              كباتن الفالييه: 180 في الميدان 🛵
+            </div>
+          </div>
+        `
+      },
+      {
+        id: 5,
+        title: "الفصل 6: إسكندرية بلا تكدس: الرؤية الاستثمارية والمستقبل",
+        timeRange: "08:45 – 10:00",
+        subtitle: "11 موقعاً استراتيجياً من أبو قير شرقاً وحتى العجمي غرباً، توفر نحو 5,000 مكان انتظار ذكي، بعائد استثماري سنوي 25%–35% واسترداد لرأس المال خلال 3 سنوات بنظام حق الانتفاع (BOT). باكية.. عربيتك في أمان الأمان.",
+        speechText: "إحدى عشرة نقطة ارتكاز ذكية تعيد رسم خريطة الحركة في الإسكندرية؛ من أبو قير حتى العجمي. نحو خمسة آلاف مكان ركن ذكي وعائد استثماري واعد. باكية.. عربيتك في أمان الأمان.",
+        renderHtml: `
+          <div style="flex: 1; text-align: right;">
+            <span class="badge badge-gold" style="margin-bottom: 0.5rem;">المستقبل والعائد الاستثماري</span>
+            <h3 style="font-size: 1.6rem; color: #F8FAFC; margin-bottom: 0.5rem;">شراكة مستدامة وإسكندرية بلا صف ثانٍ</h3>
+            <p style="font-size: 0.95rem; color: #94A3B8; line-height: 1.6; margin-bottom: 1rem;">
+              نموذج حق انتفاع BOT ناجح يحمي رأس المال، يتيح خيارات الطرح في بورصة النيل NILEX، ويحقق انسيابية مرورية تاريخية.
+            </p>
+            <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+              <span class="badge badge-primary">11 موقعاً استراتيجياً</span>
+              <span class="badge badge-gold">عائد استثماري 25% - 35%</span>
+              <span class="badge badge-secondary">طرح SPV و NILEX</span>
+            </div>
+          </div>
+          <div style="background: linear-gradient(135deg, rgba(0, 229, 153, 0.15), rgba(56, 189, 248, 0.15)); border: 2px solid #00E599; border-radius: 16px; padding: 1.5rem; width: 230px; text-align: center; box-shadow: 0 0 30px rgba(0, 229, 153, 0.3);">
+            <div style="font-size: 2.2rem; margin-bottom: 4px;">🏆</div>
+            <strong style="color: #F8FAFC; font-size: 1rem; display: block;">باكية | Pakya</strong>
+            <p style="font-size: 0.8rem; color: #00E599; margin: 4px 0 8px 0;">«عربيتك في أمان الأمان»</p>
+            <span class="badge badge-gold" style="font-size: 0.7rem;">الإسكندرية 2026</span>
+          </div>
+        `
+      }
+    ];
+
+    let currentChapterIdx = 0;
+    let isPlaying = false;
+    let speechEnabled = true;
+    let chapterTimer = null;
+
+    function renderChapter(idx) {
+      if (idx < 0) idx = 0;
+      if (idx >= CHAPTERS_DATA.length) idx = CHAPTERS_DATA.length - 1;
+      currentChapterIdx = idx;
+
+      const data = CHAPTERS_DATA[idx];
+      document.getElementById('sceneContentBox').innerHTML = data.renderHtml;
+      document.getElementById('subChapterTag').textContent = `${data.title} (${data.timeRange})`;
+      document.getElementById('subText').textContent = data.subtitle;
+
+      // تحديث التايم لاين
+      const segments = document.querySelectorAll('.timeline-segment');
+      segments.forEach((seg, i) => {
+        seg.classList.remove('active-seg', 'passed');
+        if (i < idx) seg.classList.add('passed');
+        if (i === idx) seg.classList.add('active-seg');
+      });
+
+      // تحديث أزرار الفصول
+      const chips = document.querySelectorAll('.chip-chap');
+      chips.forEach((c, i) => {
+        c.classList.toggle('active', i === idx);
+      });
+
+      // تحديث عرض الوقت
+      const times = ["01:15", "02:40", "04:15", "06:10", "07:50", "09:40"];
+      document.getElementById('timeDisplay').textContent = `${times[idx]} / 10:00`;
+
+      // تشغيل الصوت العربي إن كان مفعلاً
+      if (speechEnabled && isPlaying) {
+        speakArabicText(data.speechText);
+      }
+    }
+
+    function togglePlayPause() {
+      isPlaying = !isPlaying;
+      const playIcon = document.getElementById('playIcon');
+      const playLabel = document.getElementById('playLabel');
+      const btn = document.getElementById('btnPlayPause');
+
+      if (isPlaying) {
+        playIcon.textContent = "⏸";
+        playLabel.textContent = "إيقاف مؤقت";
+        btn.classList.add('active');
+        renderChapter(currentChapterIdx);
+        startAutoPlayLoop();
+      } else {
+        playIcon.textContent = "▶";
+        playLabel.textContent = "تشغيل العرض";
+        btn.classList.remove('active');
+        stopAutoPlayLoop();
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      }
+    }
+
+    function startAutoPlayLoop() {
+      stopAutoPlayLoop();
+      // مدة الفصل التوضيحي في العرض التفاعلي: 12 ثانية لكل فصل
+      chapterTimer = setTimeout(() => {
+        if (isPlaying) {
+          if (currentChapterIdx < CHAPTERS_DATA.length - 1) {
+            nextChapter();
+          } else {
+            togglePlayPause(); // نهاية العرض
+          }
+        }
+      }, 12000);
+    }
+
+    function stopAutoPlayLoop() {
+      if (chapterTimer) {
+        clearTimeout(chapterTimer);
+        chapterTimer = null;
+      }
+    }
+
+    function nextChapter() {
+      if (currentChapterIdx < CHAPTERS_DATA.length - 1) {
+        renderChapter(currentChapterIdx + 1);
+        if (isPlaying) startAutoPlayLoop();
+      }
+    }
+
+    function prevChapter() {
+      if (currentChapterIdx > 0) {
+        renderChapter(currentChapterIdx - 1);
+        if (isPlaying) startAutoPlayLoop();
+      }
+    }
+
+    function goToChapter(idx) {
+      renderChapter(idx);
+      if (isPlaying) startAutoPlayLoop();
+    }
+
+    // التعليق الصوتي العربي Web Speech API
+    function speakArabicText(text) {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = 'ar-EG'; // أو ar-SA
+      utterance.rate = 0.95;
+      utterance.pitch = 1.0;
+
+      // اختيار صوت عربي إن وُجد
+      const voices = window.speechSynthesis.getVoices();
+      const arabicVoice = voices.find(v => v.lang.startsWith('ar'));
+      if (arabicVoice) utterance.voice = arabicVoice;
+
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function toggleSpeechNarration() {
+      speechEnabled = !speechEnabled;
+      const btn = document.getElementById('btnVoiceToggle');
+      const icon = document.getElementById('voiceIcon');
+      const label = document.getElementById('voiceLabel');
+
+      if (speechEnabled) {
+        icon.textContent = "🔊";
+        label.textContent = "التعليق الصوتي (مفعّل)";
+        btn.classList.add('active');
+        if (isPlaying) speakArabicText(CHAPTERS_DATA[currentChapterIdx].speechText);
+      } else {
+        icon.textContent = "🔇";
+        label.textContent = "التعليق الصوتي (صامت)";
+        btn.classList.remove('active');
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      }
+    }
+
+    // تبديل تبويبات معمارية التطبيق
+    function switchAppTab(tabId) {
+      document.querySelectorAll('.app-tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.app-tab-pane').forEach(p => p.classList.remove('active'));
+
+      event.target.classList.add('active');
+      const target = document.getElementById(tabId);
+      if (target) target.classList.add('active');
+    }
+
+    // نافذة سيناريو الإنتاج الكامل Modal
+    function openScriptModal() {
+      document.getElementById('scriptModal').classList.add('active');
+      document.body.style.overflow = 'hidden';
+
+      // جلب ملف السيناريو وعرضه
+      fetch('VIDEO_SCRIPT_10MIN.md')
+        .then(res => res.text())
+        .then(text => {
+          // تحويل مبسط للـ Markdown إلى HTML
+          const formatted = text
+            .replace(/^# (.*$)/gim, '<h1 style="color:var(--brand-primary); font-size:1.6rem; margin-bottom:0.5rem;">$1</h1>')
+            .replace(/^## (.*$)/gim, '<h2 style="color:var(--brand-secondary); font-size:1.3rem; margin:1.25rem 0 0.5rem 0;">$1</h2>')
+            .replace(/^### (.*$)/gim, '<h3 style="color:#F59E0B; font-size:1.1rem; margin:1rem 0 0.4rem 0;">$1</h3>')
+            .replace(/^#### (.*$)/gim, '<h4 style="color:#F8FAFC; font-size:0.95rem; margin:0.75rem 0 0.2rem 0;">$1</h4>')
+            .replace(/\*\*(.*?)\*\*/gim, '<strong style="color:#F8FAFC;">$1</strong>')
+            .replace(/\n/gim, '<br>');
+          document.getElementById('scriptModalBody').innerHTML = formatted;
+        })
+        .catch(() => {
+          document.getElementById('scriptModalBody').innerHTML = '<p>السيناريو متاح بالكامل في ملف VIDEO_SCRIPT_10MIN.md داخل المجلد الرئيسي.</p>';
+        });
+    }
+
+    function closeScriptModal(e) {
+      if (e.target.id === 'scriptModal') {
+        closeScriptModalDirect();
+      }
+    }
+
+    function closeScriptModalDirect() {
+      document.getElementById('scriptModal').classList.remove('active');
+      document.body.style.overflow = '';
+    }
+
+    function copyScriptText() {
+      fetch('VIDEO_SCRIPT_10MIN.md')
+        .then(res => res.text())
+        .then(text => {
+          navigator.clipboard.writeText(text);
+          alert('تم نسخ سيناريو الـ 10 دقائق كاملاً إلى الحافظة! 📋');
+        });
+    }
+
+    function downloadScriptFile() {
+      const link = document.createElement('a');
+      link.href = 'VIDEO_SCRIPT_10MIN.md';
+      link.download = 'VIDEO_SCRIPT_10MIN.md';
+      link.click();
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      renderChapter(0);
+    });
+  </script>
+</body>
+</html>
