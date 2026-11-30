@@ -480,11 +480,80 @@
       <!-- 2. مقارنة نظم البناء الإنشائية والميكانيكية -->
       <section style="margin-bottom: 5rem;">
         <div class="section-header" style="margin-bottom: 1.5rem;">
-          <span class="section-tag">التحليل الإنشائي المقارن</span>
+          <span class="section-tag">التحليل الإنشائي المقارن — تحديث v1.2.1</span>
           <h2 class="section-title">مقارنة نظم البناء: الخرساني مقابل المعدني والميكانيكي</h2>
           <p class="section-subtitle">
             دراسة دقيقة لاختيار النظام الإنشائي الأنسب لطبيعة الإسكندرية الساحلية وتحديات المياه الجوفية وعقود حق الانتفاع (BOT).
           </p>
+        </div>
+
+        <!-- بطاقات المقارنة ثلاثية الأبعاد 3D (Side-by-Side 3D Comparison Cards v1.2.1) -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.5rem; margin-bottom: 2rem;">
+          
+          <!-- بطاقة 1: الهيكل الفولاذي القابل للفك (3D) -->
+          <div class="gallery-card" style="border: 2px solid rgba(var(--brand-primary-rgb), 0.4); background: linear-gradient(135deg, rgba(var(--brand-primary-rgb), 0.04) 0%, rgba(9, 13, 22, 0.95) 100%);" onclick="openLightbox('assets/images/steel-3d-cutaway.jpg', 'الهيكل الفولاذي القابل للفك (3D)', 'المقطع الهندسي 3D للجراج الفولاذي: قواعد سطحية بدون حفر عميق، تركيب في 4–7 أشهر، وقابل للفك والنقل بنسبة 85–90% بما يحمي استثمارات حق الانتفاع BOT.')">
+            <div class="gallery-img-wrap" style="height: 260px;">
+              <span class="gallery-badge" style="background: rgba(0, 229, 153, 0.2); color: var(--brand-primary); border-color: var(--brand-primary);">★ الموصى به لـ BOT</span>
+              <img src="assets/images/steel-3d-cutaway.jpg" alt="الهيكل الفولاذي القابل للفك 3D" loading="lazy">
+              <div class="gallery-zoom-icon">🔍</div>
+            </div>
+            <div class="gallery-caption">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.6rem;">
+                <h3 style="font-size: 1.25rem; color: var(--brand-primary); margin: 0;">الهيكل الفولاذي القابل للفك (3D)</h3>
+                <span class="badge badge-primary">Bolted Steel</span>
+              </div>
+              <p style="font-size: 0.88rem; color: var(--text-secondary); margin-bottom: 1rem; line-height: 1.6;">
+                منظومة ميكانيكية وإنشائية متكاملة بالمسامير عالية المقاومة، مصممة خصيصاً لمواءمة عقود حق الانتفاع والتربة الساحلية.
+              </p>
+              <ul style="display: flex; flex-direction: column; gap: 0.5rem; list-style: none; padding: 0; margin: 0; font-size: 0.86rem;">
+                <li style="display: flex; align-items: center; gap: 0.5rem; color: var(--text-primary);">
+                  <span style="color: #00E599; font-weight: bold;">✓</span>
+                  <span><strong>قواعد سطحية بدون حفر عميق:</strong> تجاوز أزمة منسوب المياه الجوفية المرتفع بالإسكندرية.</span>
+                </li>
+                <li style="display: flex; align-items: center; gap: 0.5rem; color: var(--text-primary);">
+                  <span style="color: #00E599; font-weight: bold;">✓</span>
+                  <span><strong>تركيب قياسي في 4–7 أشهر:</strong> سرعة التشغيل وبدء التدفق النقدي في ثلث المدة التقليدية.</span>
+                </li>
+                <li style="display: flex; align-items: center; gap: 0.5rem; color: var(--text-primary);">
+                  <span style="color: #00E599; font-weight: bold;">✓</span>
+                  <span><strong>قابل للفك والنقل 85–90%:</strong> مرونة تعاقدية تحمي أصول المستثمر عند نهاية فترة التعاقد.</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- بطاقة 2: البناء الخرساني التقليدي (3D) -->
+          <div class="gallery-card" style="border: 2px solid rgba(244, 63, 94, 0.25); background: linear-gradient(135deg, rgba(244, 63, 94, 0.03) 0%, rgba(9, 13, 22, 0.95) 100%);" onclick="openLightbox('assets/images/concrete-3d-cutaway.jpg', 'البناء الخرساني التقليدي (3D)', 'المقطع الهندسي 3D للجراج الخرساني: بدرومات عميقة مكلفة مع نزح المياه الجوفية، تنفيذ بطيء يستغرق 12–18 شهراً، وغير قابل للفك.')">
+            <div class="gallery-img-wrap" style="height: 260px;">
+              <span class="gallery-badge" style="background: rgba(244, 63, 94, 0.2); color: #F43F5E; border-color: rgba(244, 63, 94, 0.4);">غير مرن لحق الانتفاع</span>
+              <img src="assets/images/concrete-3d-cutaway.jpg" alt="البناء الخرساني التقليدي 3D" loading="lazy">
+              <div class="gallery-zoom-icon" style="background: #F43F5E; color: #FFF;">🔍</div>
+            </div>
+            <div class="gallery-caption">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.6rem;">
+                <h3 style="font-size: 1.25rem; color: #F43F5E; margin: 0;">البناء الخرساني التقليدي (3D)</h3>
+                <span class="badge" style="background: rgba(244, 63, 94, 0.15); color: #F43F5E;">Reinforced Concrete</span>
+              </div>
+              <p style="font-size: 0.88rem; color: var(--text-secondary); margin-bottom: 1rem; line-height: 1.6;">
+                النمط الإنشائي التقليدي بالصب الموقعي؛ يعاني من بطء الإنجاز وتكاليف نزح المياه الجوفية الباهظة وفقدان الأصل تماماً.
+              </p>
+              <ul style="display: flex; flex-direction: column; gap: 0.5rem; list-style: none; padding: 0; margin: 0; font-size: 0.86rem;">
+                <li style="display: flex; align-items: center; gap: 0.5rem; color: var(--text-primary);">
+                  <span style="color: #F43F5E; font-weight: bold;">✕</span>
+                  <span><strong>بدرومات عميقة ومكلفة:</strong> مصاريف نزح مياه وعزل مائي معقدة بسبب المياه الجوفية.</span>
+                </li>
+                <li style="display: flex; align-items: center; gap: 0.5rem; color: var(--text-primary);">
+                  <span style="color: #F43F5E; font-weight: bold;">✕</span>
+                  <span><strong>تنفيذ 12–18 شهراً:</strong> فترة إنشاء طويلة تؤخر الإيرادات وتزيد من كلفة التمويل.</span>
+                </li>
+                <li style="display: flex; align-items: center; gap: 0.5rem; color: var(--text-primary);">
+                  <span style="color: #F43F5E; font-weight: bold;">✕</span>
+                  <span><strong>غير قابل للفك (0%):</strong> أصل ثابت ينتهي بالهدم الكامل دون إمكانية استرداده أو نقله.</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+
         </div>
 
         <div class="comparison-table-wrap">
@@ -1105,7 +1174,7 @@
       </div>
       <div class="footer-bottom">
         <div>جميع الحقوق محفوظة © 2026 لمشروع «باكية | Pakya» — محافظة الإسكندرية</div>
-        <div>الإصدار: <span class="num-en">v1.2.0</span></div>
+        <div>الإصدار: <span class="num-en">v1.2.1</span></div>
       </div>
     </div>
   </footer>

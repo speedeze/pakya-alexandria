@@ -23,9 +23,8 @@
       position: relative;
       width: 100%;
       aspect-ratio: 16 / 9;
-      min-height: 400px;
-      max-height: 580px;
-      background: radial-gradient(circle at 50% 40%, #0d1726 0%, #050810 100%);
+      min-height: 480px;
+      background: radial-gradient(circle at 50% 35%, #0d1726 0%, #050810 100%);
       overflow: hidden;
       display: flex;
       flex-direction: column;
@@ -33,12 +32,17 @@
       border-bottom: 1px solid rgba(255, 255, 255, 0.1);
     }
 
-    /* خلفية الإسكندرية المتحركة في المشغل */
+    /* خلفية الإسكندرية المتحركة في أسفل المشغل فقط كطبقة ديكورية هادئة */
     .alex-skyline-stage {
       position: absolute;
-      inset: 0;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 120px;
       pointer-events: none;
       overflow: hidden;
+      z-index: 0;
+      opacity: 0.12;
     }
     .alex-skyline-stage svg {
       width: 100%;
@@ -51,22 +55,23 @@
     /* عناصر الأنيميشن التفاعلي بالمسرح */
     .motion-stage-content {
       position: relative;
-      z-index: 10;
+      z-index: 2;
       width: 100%;
-      height: 100%;
+      flex: 1;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 2rem;
+      padding: 1.5rem 2rem 5.5rem 2rem;
     }
     .motion-scene-box {
       width: 100%;
-      max-width: 900px;
-      height: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
+      max-width: 980px;
+      display: grid;
+      grid-template-columns: 320px 1fr;
       gap: 2rem;
+      align-items: center;
+      position: relative;
+      z-index: 2;
       animation: sceneFadeIn 0.5s ease;
     }
     @keyframes sceneFadeIn {
@@ -74,32 +79,75 @@
       to { opacity: 1; transform: translateY(0) scale(1); }
     }
 
+    .scene-visual-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      position: relative;
+      z-index: 2;
+    }
+
+    .scene-text-card {
+      position: relative;
+      z-index: 2;
+      background: rgba(9, 13, 22, 0.82);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem 1.75rem;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      text-align: right;
+    }
+
+    @media (max-width: 860px) {
+      .player-screen-16-9 {
+        aspect-ratio: auto;
+        min-height: 580px;
+      }
+      .motion-stage-content {
+        padding: 1rem 1rem 6rem 1rem;
+      }
+      .motion-scene-box {
+        grid-template-columns: 1fr;
+        gap: 1.25rem;
+      }
+      .scene-visual-wrap {
+        order: 2;
+      }
+      .scene-text-card {
+        order: 1;
+        padding: 1.2rem;
+      }
+    }
+
     /* هاتف التطبيق المحاكي */
     .simulated-phone {
-      width: 240px;
-      height: 380px;
+      width: 210px;
+      height: 310px;
       background: #090D16;
       border: 3px solid rgba(255, 255, 255, 0.2);
-      border-radius: 32px;
+      border-radius: 28px;
       box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6), 0 0 20px rgba(0, 229, 153, 0.3);
-      padding: 12px;
+      padding: 10px;
       display: flex;
       flex-direction: column;
       position: relative;
       flex-shrink: 0;
     }
     .phone-notch {
-      width: 70px;
-      height: 12px;
+      width: 60px;
+      height: 10px;
       background: rgba(255, 255, 255, 0.15);
-      border-radius: 6px;
-      margin: 0 auto 8px auto;
+      border-radius: 5px;
+      margin: 0 auto 6px auto;
     }
     .phone-screen-inner {
       background: #111827;
-      border-radius: 20px;
+      border-radius: 18px;
       flex: 1;
-      padding: 10px;
+      padding: 8px;
       overflow: hidden;
       display: flex;
       flex-direction: column;
@@ -110,21 +158,22 @@
     /* لوحة التعليق النصي والترجمة المتزامنة */
     .subtitles-bar {
       position: absolute;
-      bottom: 20px;
-      left: 3%;
-      right: 3%;
+      bottom: 12px;
+      left: 2%;
+      right: 2%;
       z-index: 20;
-      background: rgba(9, 13, 22, 0.88);
+      background: rgba(9, 13, 22, 0.92);
       backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       border: 1px solid rgba(0, 229, 153, 0.35);
       border-radius: var(--radius-md);
-      padding: 0.85rem 1.5rem;
+      padding: 0.75rem 1.25rem;
       text-align: center;
-      box-shadow: 0 8px 25px rgba(0,0,0,0.5);
+      box-shadow: 0 8px 25px rgba(0,0,0,0.6);
     }
     .subtitle-text {
       color: #F8FAFC;
-      font-size: 0.98rem;
+      font-size: 0.95rem;
       font-weight: 500;
       line-height: 1.5;
     }
@@ -449,7 +498,7 @@
       
       <!-- عنوان الصفحة -->
       <div class="section-header" style="margin-bottom: 2.5rem;">
-        <span class="section-tag">البنية الرقمية وتكامل إنترنت الأشياء — تحديث v1.2.0</span>
+        <span class="section-tag">البنية الرقمية وتكامل إنترنت الأشياء — تحديث v1.2.1</span>
         <h1 class="section-title">التطبيق والتكنولوجيا وإدارة المشروع</h1>
         <p class="section-subtitle">
           المشغّل السينمائي التفاعلي لرحلة باكية بالإسكندرية (سيناريو 10 دقائق)، معمارية التطبيقات السحابية، تدفق بيانات إنترنت الأشياء IoT، ومنهجية الحوكمة والتشغيل PMO.
@@ -477,26 +526,23 @@
           <!-- شاشة العرض 16:9 وبداخلها المسرح الحي -->
           <div class="player-screen-16-9" id="playerScreen">
             
-            <!-- خلفية الإسكندرية الرسومية الساحلية -->
+            <!-- خلفية الإسكندرية الرسومية الساحلية (طبقة سفلية هادئة) -->
             <div class="alex-skyline-stage">
-              <svg viewBox="0 0 1200 400" preserveAspectRatio="none">
+              <svg viewBox="0 0 1200 120" preserveAspectRatio="none">
                 <defs>
                   <linearGradient id="seaGrad" x1="0%" y1="0%" x2="0%" y2="100%">
                     <stop offset="0%" stop-color="#0e2338" />
                     <stop offset="100%" stop-color="#060c18" />
                   </linearGradient>
                 </defs>
-                <!-- البحر والأمواج -->
-                <path d="M0 320 Q 300 300, 600 320 T 1200 320 L 1200 400 L 0 400 Z" fill="url(#seaGrad)" opacity="0.6"/>
-                <!-- كوبري ستانلي الرمزي في الخلفية -->
-                <path d="M700 310 L700 240 Q750 200, 800 240 L800 310 Q850 200, 900 240 L900 310" stroke="rgba(56, 189, 248, 0.3)" stroke-width="4" fill="none" />
-                <path d="M680 310 L920 310" stroke="rgba(56, 189, 248, 0.4)" stroke-width="6" />
-                <!-- مبنى باكية الذكي المتوهج -->
-                <rect x="960" y="160" width="160" height="150" rx="8" fill="rgba(17, 24, 39, 0.85)" stroke="rgba(0, 229, 153, 0.5)" stroke-width="2"/>
-                <text x="1040" y="190" fill="#00E599" font-family="'Space Grotesk'" font-size="14" font-weight="bold" text-anchor="middle">[ P ] PAKYA</text>
-                <line x1="975" y1="210" x2="1105" y2="210" stroke="rgba(0, 229, 153, 0.3)" stroke-dasharray="4"/>
-                <line x1="975" y1="245" x2="1105" y2="245" stroke="rgba(0, 229, 153, 0.3)" stroke-dasharray="4"/>
-                <line x1="975" y1="280" x2="1105" y2="280" stroke="rgba(0, 229, 153, 0.3)" stroke-dasharray="4"/>
+                <!-- البحر والأمواج السفلية -->
+                <path d="M0 60 Q 300 40, 600 60 T 1200 60 L 1200 120 L 0 120 Z" fill="url(#seaGrad)"/>
+                <!-- كوبري ستانلي الرمزي في قاع المسرح -->
+                <path d="M700 80 L700 25 Q750 5, 800 25 L800 80 Q850 5, 900 25 L900 80" stroke="rgba(56, 189, 248, 0.4)" stroke-width="3" fill="none" />
+                <path d="M680 80 L920 80" stroke="rgba(56, 189, 248, 0.5)" stroke-width="4" />
+                <!-- ظلال مبنى باكية الذكي السفلية -->
+                <rect x="960" y="20" width="140" height="70" rx="6" fill="rgba(17, 24, 39, 0.7)" stroke="rgba(0, 229, 153, 0.4)" stroke-width="2"/>
+                <text x="1030" y="55" fill="#00E599" font-family="'Space Grotesk'" font-size="12" font-weight="bold" text-anchor="middle">[ P ] PAKYA</text>
               </svg>
             </div>
 
@@ -903,7 +949,7 @@
       </div>
       <div class="footer-bottom">
         <div>جميع الحقوق محفوظة © 2026 لمشروع «باكية | Pakya» — محافظة الإسكندرية</div>
-        <div>الإصدار: <span class="num-en">v1.2.0</span></div>
+        <div>الإصدار: <span class="num-en">v1.2.1</span></div>
       </div>
     </div>
   </footer>
@@ -921,26 +967,28 @@
         subtitle: "الإسكندرية.. عروس البحر الأبيض المتوسط، ملتقى التاريخ والسحر الساحلي. طبيعتها الشريطية الضيقة تحصر الحركة بين البحر والبحيرة، لتتحول رحلات اليوم إلى معاناة مستمرة بحثاً عن مكان ركن، مع هدر 40% من عرض الشوارع في الانتظار الخاطئ بالصف الثاني.",
         speechText: "الإسكندرية عروس البحر الأبيض المتوسط. طبيعتها الشريطية تحصر الحركة بين البحر والبحيرة، ويضيع من وقت كل سائق أكثر من ثلاثين دقيقة للبحث عن مكان ركن. من هنا وُلدت باكية.",
         renderHtml: `
-          <div style="flex: 1; text-align: right;">
-            <span class="badge badge-primary" style="margin-bottom: 0.5rem;">تشخيص الأزمة الحضرية</span>
-            <h3 style="font-size: 1.6rem; color: #F8FAFC; margin-bottom: 0.5rem;">معاناة الكورنيش وسموحة وستانلي</h3>
-            <p style="font-size: 0.95rem; color: #94A3B8; line-height: 1.6; margin-bottom: 1rem;">
-              طوابير بطيئة على طريق الجيش، تكدس يومي حول المجمعات الطبية في سموحة، وهدر هائل للوقت والوقود.
-            </p>
-            <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
-              <span class="badge" style="background: rgba(244, 63, 94, 0.2); color: #F43F5E;">⚠️ 40% هدر في مساحة الشارع</span>
-              <span class="badge" style="background: rgba(245, 158, 11, 0.2); color: #F59E0B;">⏱️ 32 دقيقة زمن بحث</span>
+          <div class="scene-visual-wrap">
+            <div class="simulated-phone">
+              <div class="phone-notch"></div>
+              <div class="phone-screen-inner" style="justify-content: center; align-items: center; text-align: center;">
+                <div style="font-size: 2rem; margin-bottom: 6px;">🚗💨</div>
+                <strong style="color: #F43F5E; font-size: 0.85rem;">تكدس مروري حرج!</strong>
+                <div style="font-size: 0.7rem; color: #94A3B8; margin-top: 4px;">سموحة / كورنيش ستانلي</div>
+                <div style="margin-top: 10px; background: rgba(244, 63, 94, 0.15); border: 1px solid #F43F5E; padding: 6px; border-radius: 6px; font-size: 0.68rem; color: #F8FAFC;">
+                  لا توجد باكيات شاغرة في الشارع
+                </div>
+              </div>
             </div>
           </div>
-          <div class="simulated-phone">
-            <div class="phone-notch"></div>
-            <div class="phone-screen-inner" style="justify-content: center; align-items: center; text-align: center;">
-              <div style="font-size: 2rem; margin-bottom: 6px;">🚗💨</div>
-              <strong style="color: #F43F5E; font-size: 0.85rem;">تكدس مروري حرج!</strong>
-              <div style="font-size: 0.7rem; color: #94A3B8; margin-top: 4px;">سموحة / كورنيش ستانلي</div>
-              <div style="margin-top: 12px; background: rgba(244, 63, 94, 0.15); border: 1px solid #F43F5E; padding: 6px; border-radius: 6px; font-size: 0.68rem; color: #F8FAFC;">
-                لا توجد باكيات شاغرة في الشارع
-              </div>
+          <div class="scene-text-card">
+            <span class="badge badge-primary" style="margin-bottom: 0.5rem;">تشخيص الأزمة الحضرية</span>
+            <h3 style="font-size: 1.5rem; color: #F8FAFC; margin-bottom: 0.5rem;">معاناة الكورنيش وسموحة وستانلي</h3>
+            <p style="font-size: 0.92rem; color: #CBD5E1; line-height: 1.6; margin-bottom: 1rem;">
+              طوابير بطيئة على طريق الجيش، تكدس يومي حول المجمعات الطبية في سموحة، وهدر هائل للوقت والوقود نتيجة الوقوف بالصف الثاني.
+            </p>
+            <div style="display: flex; gap: 0.6rem; flex-wrap: wrap;">
+              <span class="badge" style="background: rgba(244, 63, 94, 0.2); color: #F43F5E; border: 1px solid rgba(244, 63, 94, 0.4);">⚠️ 40% هدر مساحة الشارع</span>
+              <span class="badge" style="background: rgba(245, 158, 11, 0.2); color: #F59E0B; border: 1px solid rgba(245, 158, 11, 0.4);">⏱️ 32 دقيقة زمن بحث</span>
             </div>
           </div>
         `
@@ -952,34 +1000,36 @@
         subtitle: "تبدأ التجربة بضغطة زر واحدة عبر تطبيق باكية. تفتح أمامك خريطة حية بكافة جراجات الإسكندرية، تحجز مكانك مسبقاً مع مهلة وصول 15 دقيقة مجاناً، وتدفع عبر إنستاباي أو المحافظ الإلكترونية لتحصل على تذكرة QR ديناميكية تتجدد كل 30 ثانية.",
         speechText: "تبدأ تجربة باكية بضغطة زر واحدة. تفتح التطبيق فتجد خريطة حية بكافة الجراجات. تحجز باكيتك مسبقاً وتدفع عبر إنستاباي أو كارتك البنكي، وتستلم تذكرة رقمية متجددة.",
         renderHtml: `
-          <div style="flex: 1; text-align: right;">
+          <div class="scene-visual-wrap">
+            <div class="simulated-phone">
+              <div class="phone-notch"></div>
+              <div class="phone-screen-inner">
+                <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 4px;">
+                  <span style="color: #00E599; font-weight: bold;">باكية | Pakya</span>
+                  <span style="font-size: 0.65rem; color: #94A3B8;">سموحة</span>
+                </div>
+                <div style="margin: 6px 0; background: rgba(0, 229, 153, 0.1); border: 1px solid #00E599; border-radius: 8px; padding: 6px; text-align: center;">
+                  <div style="font-size: 0.68rem; color: #94A3B8;">الباكية المحجوزة:</div>
+                  <strong style="font-size: 1.05rem; color: #00E599;">الدور 2 - باكية 204</strong>
+                </div>
+                <!-- باركود QR متحرك -->
+                <div style="background: #FFFFFF; border-radius: 8px; padding: 6px; width: 75px; height: 75px; margin: 4px auto; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 10px rgba(0, 229, 153, 0.5);">
+                  <div style="width: 100%; height: 100%; background: repeating-conic-gradient(#090D16 0% 25%, #FFFFFF 0% 50%) 50% / 10px 10px;"></div>
+                </div>
+                <div style="text-align: center; font-size: 0.65rem; color: #38BDF8; margin-top: 3px;">تحديث الرمز: <span class="num-en">18s</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="scene-text-card">
             <span class="badge badge-primary" style="margin-bottom: 0.5rem;">التطبيق الذكي (Customer App)</span>
-            <h3 style="font-size: 1.6rem; color: #F8FAFC; margin-bottom: 0.5rem;">حجز فوري، دفع رقمي، وQR مشفر</h3>
-            <p style="font-size: 0.95rem; color: #94A3B8; line-height: 1.6; margin-bottom: 1rem;">
+            <h3 style="font-size: 1.5rem; color: #F8FAFC; margin-bottom: 0.5rem;">حجز فوري، دفع رقمي، وQR مشفر</h3>
+            <p style="font-size: 0.92rem; color: #CBD5E1; line-height: 1.6; margin-bottom: 1rem;">
               خريطة حية تفاعلية تعرض الباكيات الشاغرة فورياً، مع توجيه ملاحي دقيق حتى مدخل الجراج وبوابات الدفع الفوري.
             </p>
-            <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+            <div style="display: flex; gap: 0.6rem; flex-wrap: wrap;">
               <span class="badge badge-primary">QR مشفر كل 30 ثانية</span>
               <span class="badge badge-secondary">مهلة 15 دقيقة وصول</span>
               <span class="badge badge-gold">دفع InstaPay و Visa</span>
-            </div>
-          </div>
-          <div class="simulated-phone">
-            <div class="phone-notch"></div>
-            <div class="phone-screen-inner">
-              <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 4px;">
-                <span style="color: #00E599; font-weight: bold;">باكية | Pakya</span>
-                <span style="font-size: 0.65rem; color: #94A3B8;">سموحة</span>
-              </div>
-              <div style="margin: 8px 0; background: rgba(0, 229, 153, 0.1); border: 1px solid #00E599; border-radius: 8px; padding: 6px; text-align: center;">
-                <div style="font-size: 0.68rem; color: #94A3B8;">الباكية المحجوزة:</div>
-                <strong style="font-size: 1.1rem; color: #00E599;">الدور 2 - باكية 204</strong>
-              </div>
-              <!-- باركود QR متحرك -->
-              <div style="background: #FFFFFF; border-radius: 8px; padding: 8px; width: 85px; height: 85px; margin: 4px auto; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 10px rgba(0, 229, 153, 0.5);">
-                <div style="width: 100%; height: 100%; background: repeating-conic-gradient(#090D16 0% 25%, #FFFFFF 0% 50%) 50% / 12px 12px;"></div>
-              </div>
-              <div style="text-align: center; font-size: 0.65rem; color: #38BDF8; margin-top: 4px;">تحديث الرمز: <span class="num-en">18s</span></div>
             </div>
           </div>
         `
@@ -991,30 +1041,32 @@
         subtitle: "وأنت على بعد كيلومتر واحد من وجهتك، يتحرك كابتن باكية فالييه بسكوتره الكهربائي ليكون في انتظارك. يضع سكوتره القابل للطي في حقيبة سيارتك، ويجري فحصاً ذكياً موثقاً عبر شاشة التابلت يوقع عليه العميل في ثلاثين ثانية فقط.",
         speechText: "خدمة باكية فالييه تغير مفهوم الركن. يصلك الكابتن بسكوتره الكهربائي، ويضع السكوتر برفق في حقيبة سيارتك، ويجري فحصاً موثقاً في ثلاثين ثانية فقط بحماية تأمينية كاملة.",
         renderHtml: `
-          <div style="flex: 1; text-align: right;">
+          <div class="scene-visual-wrap">
+            <div class="simulated-phone" style="border-color: rgba(245, 158, 11, 0.4);">
+              <div class="phone-notch"></div>
+              <div class="phone-screen-inner" style="text-align: center;">
+                <span style="color: #F59E0B; font-weight: bold; font-size: 0.8rem;">فحص استلام المركبة</span>
+                <div style="margin: 6px auto; width: 90px; height: 45px; border: 1px dashed #F59E0B; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 0.65rem; color: #94A3B8;">
+                  مجسم السيارة 360°
+                </div>
+                <div style="font-size: 0.68rem; color: #00E599; margin-bottom: 4px;">✓ تم التحقق بكاميرات 4K</div>
+                <div style="background: rgba(255,255,255,0.05); padding: 4px; border-radius: 6px; font-size: 0.65rem; color: #F8FAFC;">
+                  توقيع العميل الإلكتروني:
+                  <div style="font-family: cursive; font-size: 0.85rem; color: #38BDF8; margin-top: 2px;">Ahmed Zaki</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="scene-text-card">
             <span class="badge badge-gold" style="margin-bottom: 0.5rem;">أسطول باكية فالييه السريع</span>
-            <h3 style="font-size: 1.6rem; color: #F8FAFC; margin-bottom: 0.5rem;">فحص ذكي في 30 ثانية وسكوتر بحقيبة السيارة</h3>
-            <p style="font-size: 0.95rem; color: #94A3B8; line-height: 1.6; margin-bottom: 1rem;">
+            <h3 style="font-size: 1.5rem; color: #F8FAFC; margin-bottom: 0.5rem;">فحص ذكي في 30 ثانية وسكوتر بحقيبة السيارة</h3>
+            <p style="font-size: 0.92rem; color: #CBD5E1; line-height: 1.6; margin-bottom: 1rem;">
               لا تعطيل للشارع؛ فحص رقمي فوري موثق على تابلت الكابتن، وتأمين شامل يضمن سلامة سيارتك حتى استدعائها أمام باب خروجك.
             </p>
-            <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+            <div style="display: flex; gap: 0.6rem; flex-wrap: wrap;">
               <span class="badge badge-gold">سكوتر كهربائي مدمج</span>
               <span class="badge badge-primary">توقيع رقمي E-Sign</span>
               <span class="badge badge-secondary">تسليم في أقل من 4 دقائق</span>
-            </div>
-          </div>
-          <div class="simulated-phone" style="border-color: rgba(245, 158, 11, 0.4);">
-            <div class="phone-notch"></div>
-            <div class="phone-screen-inner" style="text-align: center;">
-              <span style="color: #F59E0B; font-weight: bold; font-size: 0.8rem;">فحص استلام المركبة</span>
-              <div style="margin: 8px auto; width: 100px; height: 50px; border: 1px dashed #F59E0B; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 0.65rem; color: #94A3B8;">
-                مجسم السيارة 360°
-              </div>
-              <div style="font-size: 0.68rem; color: #00E599; margin-bottom: 6px;">✓ تم التحقق بكاميرات 4K</div>
-              <div style="background: rgba(255,255,255,0.05); padding: 4px; border-radius: 6px; font-size: 0.65rem; color: #F8FAFC;">
-                توقيع العميل الإلكتروني:
-                <div style="font-family: cursive; font-size: 0.9rem; color: #38BDF8; margin-top: 2px;">Ahmed Zaki</div>
-              </div>
             </div>
           </div>
         `
@@ -1026,24 +1078,26 @@
         subtitle: "في قطعة أرض بمساحة 1500م²، ضاعفت باكية السعة إلى 450 سيارة بروافع هيدروليكية ثلاثية وهياكل معدنية مجلفنة مقاومة لملوحة الإسكندرية. تعمل البوابات آلياً بالـ API مع كاميرات 4K LPR وحساسات فوق صوتية تنقل الإشغال لحظياً.",
         speechText: "هندسة متطورة تضاعف سعة 1500 متر مربع إلى 450 سيارة بروافع هيدروليكية ثلاثية. حديد مجلفن يقاوم ملوحة الإسكندرية، وبوابات تفتح تلقائياً في أجزاء من الثانية.",
         renderHtml: `
-          <div style="flex: 1; text-align: right;">
+          <div class="scene-visual-wrap">
+            <div style="background: rgba(17, 24, 39, 0.95); border: 2px solid #38BDF8; border-radius: 20px; padding: 1.25rem; width: 220px; text-align: center; box-shadow: 0 10px 30px rgba(56, 189, 248, 0.25);">
+              <div style="font-size: 0.75rem; color: #94A3B8; margin-bottom: 4px;">حساس الرافعة الهيدروليكية</div>
+              <div style="font-size: 1.8rem; margin: 4px 0;">⚡ 38s</div>
+              <span class="badge badge-primary" style="font-size: 0.7rem;">قفل ميكانيكي نشط (Locked)</span>
+              <div style="margin-top: 10px; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 8px; font-size: 0.7rem; color: #38BDF8;">
+                كاميرا 4K LPR: متصلة 🟢
+              </div>
+            </div>
+          </div>
+          <div class="scene-text-card">
             <span class="badge badge-secondary" style="margin-bottom: 0.5rem;">الهندسة الميكانيكية وإنترنت الأشياء</span>
-            <h3 style="font-size: 1.6rem; color: #F8FAFC; margin-bottom: 0.5rem;">روافع ثلاثية ومضاعفة السعة 300%</h3>
-            <p style="font-size: 0.95rem; color: #94A3B8; line-height: 1.6; margin-bottom: 1rem;">
+            <h3 style="font-size: 1.5rem; color: #F8FAFC; margin-bottom: 0.5rem;">روافع ثلاثية ومضاعفة السعة 300%</h3>
+            <p style="font-size: 0.92rem; color: #CBD5E1; line-height: 1.6; margin-bottom: 1rem;">
               صعود هيدروليكي آمن في 38 ثانية بأقفال ميكانيكية مزدوجة، وبوابات LPR تقرأ لوحات السيارات وتفتح آلياً عبر السحابة.
             </p>
-            <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+            <div style="display: flex; gap: 0.6rem; flex-wrap: wrap;">
               <span class="badge badge-primary">سعة 450 سيارة</span>
               <span class="badge badge-secondary">صعود في 38 ثانية</span>
               <span class="badge badge-gold">جلفنة بحرية C5-M</span>
-            </div>
-          </div>
-          <div style="background: rgba(17, 24, 39, 0.9); border: 2px solid #38BDF8; border-radius: 16px; padding: 1.25rem; width: 230px; text-align: center; box-shadow: 0 0 25px rgba(56, 189, 248, 0.2);">
-            <div style="font-size: 0.75rem; color: #94A3B8; margin-bottom: 4px;">حساس الرافعة الهيدروليكية</div>
-            <div style="font-size: 1.8rem; margin: 4px 0;">⚡ 38s</div>
-            <span class="badge badge-primary" style="font-size: 0.7rem;">قفل ميكانيكي نشط (Locked)</span>
-            <div style="margin-top: 10px; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 8px; font-size: 0.7rem; color: #38BDF8;">
-              كاميرا 4K LPR: متصلة 🟢
             </div>
           </div>
         `
@@ -1055,24 +1109,26 @@
         subtitle: "تقف خلف هذا النجاح غرفة تحكم مركزية تراقب 11 موقعاً بالإسكندرية على مدار الساعة، وتتحكم بالتسعير الديناميكي وتوجه أسطول الفالييه وفق اتفاقيات مستوى الخدمة الصارمة (SLA) لتسليم السيارة في أقل من 5 دقائق.",
         speechText: "وراء هذه السلاسة تقف غرفة تحكم مركزية تدير 11 موقعاً بالإسكندرية. تتابع نسب الإشغال حياً وتضمن تسليم السيارات في أقل من خمس دقائق وفق أعلى معايير الجودة.",
         renderHtml: `
-          <div style="flex: 1; text-align: right;">
+          <div class="scene-visual-wrap">
+            <div style="background: rgba(17, 24, 39, 0.95); border: 2px solid #00E599; border-radius: 20px; padding: 1.25rem; width: 220px; text-align: center; box-shadow: 0 10px 30px rgba(0, 229, 153, 0.25);">
+              <div style="font-size: 0.75rem; color: #94A3B8;">مؤشر كفاءة التشغيل (Alex Central)</div>
+              <div class="num-en" style="font-size: 2.2rem; font-weight: 700; color: #00E599; margin: 4px 0;">84.6%</div>
+              <div style="font-size: 0.72rem; color: #F8FAFC; margin-bottom: 8px;">إجمالي الإشغال في المواقع الـ 11</div>
+              <div style="background: rgba(0,229,153,0.1); padding: 4px; border-radius: 6px; font-size: 0.7rem; color: #00E599;">
+                كباتن الفالييه: 180 في الميدان 🛵
+              </div>
+            </div>
+          </div>
+          <div class="scene-text-card">
             <span class="badge badge-primary" style="margin-bottom: 0.5rem;">حوكمة العمليات والـ SLAs</span>
-            <h3 style="font-size: 1.6rem; color: #F8FAFC; margin-bottom: 0.5rem;">غرفة التحكم وإدارة الأداء اللحظي</h3>
-            <p style="font-size: 0.95rem; color: #94A3B8; line-height: 1.6; margin-bottom: 1rem;">
+            <h3 style="font-size: 1.5rem; color: #F8FAFC; margin-bottom: 0.5rem;">غرفة التحكم وإدارة الأداء اللحظي</h3>
+            <p style="font-size: 0.92rem; color: #CBD5E1; line-height: 1.6; margin-bottom: 1rem;">
               متابعة حية للـ 4,950 باكية، صيانة وقائية بمستشعرات الضغط، ونظام إنذار فوري يضمن الالتزام الصارم بوقت التسليم.
             </p>
-            <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+            <div style="display: flex; gap: 0.6rem; flex-wrap: wrap;">
               <span class="badge badge-primary">SLA &lt; 5 دقائق</span>
               <span class="badge badge-secondary">Live Telemetry</span>
               <span class="badge badge-gold">إشغال لحظي 84%</span>
-            </div>
-          </div>
-          <div style="background: rgba(17, 24, 39, 0.95); border: 2px solid #00E599; border-radius: 16px; padding: 1.25rem; width: 240px; text-align: center; box-shadow: 0 0 25px rgba(0, 229, 153, 0.25);">
-            <div style="font-size: 0.75rem; color: #94A3B8;">مؤشر كفاءة التشغيل (Alex Central)</div>
-            <div class="num-en" style="font-size: 2.4rem; font-weight: 700; color: #00E599; margin: 4px 0;">84.6%</div>
-            <div style="font-size: 0.72rem; color: #F8FAFC; margin-bottom: 8px;">إجمالي الإشغال في المواقع الـ 11</div>
-            <div style="background: rgba(0,229,153,0.1); padding: 4px; border-radius: 6px; font-size: 0.7rem; color: #00E599;">
-              كباتن الفالييه: 180 في الميدان 🛵
             </div>
           </div>
         `
@@ -1084,23 +1140,25 @@
         subtitle: "11 موقعاً استراتيجياً من أبو قير شرقاً وحتى العجمي غرباً، توفر نحو 5,000 مكان انتظار ذكي، بعائد استثماري سنوي 25%–35% واسترداد لرأس المال خلال 3 سنوات بنظام حق الانتفاع (BOT). باكية.. عربيتك في أمان الأمان.",
         speechText: "إحدى عشرة نقطة ارتكاز ذكية تعيد رسم خريطة الحركة في الإسكندرية؛ من أبو قير حتى العجمي. نحو خمسة آلاف مكان ركن ذكي وعائد استثماري واعد. باكية.. عربيتك في أمان الأمان.",
         renderHtml: `
-          <div style="flex: 1; text-align: right;">
+          <div class="scene-visual-wrap">
+            <div style="background: linear-gradient(135deg, rgba(0, 229, 153, 0.15), rgba(56, 189, 248, 0.15)); border: 2px solid #00E599; border-radius: 20px; padding: 1.25rem; width: 220px; text-align: center; box-shadow: 0 10px 30px rgba(0, 229, 153, 0.3);">
+              <div style="font-size: 2rem; margin-bottom: 4px;">🏆</div>
+              <strong style="color: #F8FAFC; font-size: 0.95rem; display: block;">باكية | Pakya</strong>
+              <p style="font-size: 0.78rem; color: #00E599; margin: 4px 0 6px 0;">«عربيتك في أمان الأمان»</p>
+              <span class="badge badge-gold" style="font-size: 0.7rem;">الإسكندرية 2026</span>
+            </div>
+          </div>
+          <div class="scene-text-card">
             <span class="badge badge-gold" style="margin-bottom: 0.5rem;">المستقبل والعائد الاستثماري</span>
-            <h3 style="font-size: 1.6rem; color: #F8FAFC; margin-bottom: 0.5rem;">شراكة مستدامة وإسكندرية بلا صف ثانٍ</h3>
-            <p style="font-size: 0.95rem; color: #94A3B8; line-height: 1.6; margin-bottom: 1rem;">
+            <h3 style="font-size: 1.5rem; color: #F8FAFC; margin-bottom: 0.5rem;">شراكة مستدامة وإسكندرية بلا صف ثانٍ</h3>
+            <p style="font-size: 0.92rem; color: #CBD5E1; line-height: 1.6; margin-bottom: 1rem;">
               نموذج حق انتفاع BOT ناجح يحمي رأس المال، يتيح خيارات الطرح في بورصة النيل NILEX، ويحقق انسيابية مرورية تاريخية.
             </p>
-            <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+            <div style="display: flex; gap: 0.6rem; flex-wrap: wrap;">
               <span class="badge badge-primary">11 موقعاً استراتيجياً</span>
               <span class="badge badge-gold">عائد استثماري 25% - 35%</span>
               <span class="badge badge-secondary">طرح SPV و NILEX</span>
             </div>
-          </div>
-          <div style="background: linear-gradient(135deg, rgba(0, 229, 153, 0.15), rgba(56, 189, 248, 0.15)); border: 2px solid #00E599; border-radius: 16px; padding: 1.5rem; width: 230px; text-align: center; box-shadow: 0 0 30px rgba(0, 229, 153, 0.3);">
-            <div style="font-size: 2.2rem; margin-bottom: 4px;">🏆</div>
-            <strong style="color: #F8FAFC; font-size: 1rem; display: block;">باكية | Pakya</strong>
-            <p style="font-size: 0.8rem; color: #00E599; margin: 4px 0 8px 0;">«عربيتك في أمان الأمان»</p>
-            <span class="badge badge-gold" style="font-size: 0.7rem;">الإسكندرية 2026</span>
           </div>
         `
       }
